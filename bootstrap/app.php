@@ -11,7 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Register route middleware here (Fixing the error)
+        $middleware->alias([
+            'role' => \App\Http\Middleware\RoleMiddleware::class, // Correct way to register
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
