@@ -24,8 +24,15 @@ class Teacher extends Model
     }
 
     public function subjects()
-{
-    return $this->hasMany(Subject::class);
-}
+    {
+        return $this->hasMany(Subject::class);
+    }
+
+    // In Teacher model
+    public function manageSections()
+    {
+        return $this->hasMany(ManageSection::class, 'teacher_id');
+    }
+
 
 }

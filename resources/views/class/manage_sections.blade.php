@@ -36,16 +36,15 @@
                             <tr>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->id }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->name }}</span></td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->class->name }}</span></td>
+                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->manageClass->name }}</span>
+                                </td>
                                 <td>
-                                    @if($section->teacher)
+                                    @if ($section->teacher)
                                         <span class="h6 mb-0 fw-medium text-gray-300">{{ $section->teacher->name }}</span>
                                     @else
                                         <span class="h6 mb-0 fw-medium text-gray-300">No Teacher Assigned</span>
                                     @endif
                                 </td>
-
-
                                 <td>
                                     <button type="button"
                                         class="bg-main-50 text-main-600 py-2 px-14 rounded-pill hover-bg-main-600 hover-text-white"
@@ -108,7 +107,7 @@
                                         @foreach ($teachers as $teacher)
                                             <option value="{{ $teacher->id }}"
                                                 {{ $section->teacher_id == $teacher->id ? 'selected' : '' }}>
-                                                {{ $teacher->name }}
+                                                {{ $teacher->staff_id }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -179,7 +178,7 @@
                                 <select class="form-select" id="teacher_id" name="teacher_id" required>
                                     <option value="" selected disabled>Select Teacher</option>
                                     @foreach ($teachers as $teacher)
-                                        <option value="{{ $teacher->id }}">{{ $teacher->name }}</option>
+                                        <option value="{{ $teacher->id }}">{{ $teacher->staff_id }}</option>
                                     @endforeach
                                 </select>
                             </div>

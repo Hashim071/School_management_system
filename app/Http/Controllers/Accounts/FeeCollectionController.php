@@ -26,57 +26,55 @@ class FeeCollectionController extends Controller
     }
 
     public function store(Request $request)
-{
-    // Validate that the fee has not already been submitted for this student, class, and month
-    $existingFee = FeeCollection::where('class_id', $request->class_id)
-                                ->where('student_id', $request->student_id)
-                                ->where('month', $request->month)
-                                ->first();
+    {
+        // Validate that the fee has not already been submitted for this student, class, and month
+        $existingFee = FeeCollection::where('class_id', $request->class_id)
+            ->where('student_id', $request->student_id)
+            ->where('month', $request->month)
+            ->first();
 
-    if ($existingFee) {
-        // Return an error message if the fee is already submitted for this student in the specified month
-        return redirect()->back()->withErrors([
-            'error' => 'Fee for this student in the specified month has already been submitted.'
+        if ($existingFee) {
+            // Return an error message if the fee is already submitted for this student in the specified month
+            return redirect()->back()->withErrors([
+                'error' => 'Fee for this student in the specified month has already been submitted.'
+            ]);
+        }
+
+        $request->validate([
+            'class_id' => 'required|exists:manage_classes,id',
+            'student_id' => 'required|exists:admit_students,id',
+            'fee_type' => 'required|array',
+            'fee_amount' => 'required|numeric',
+            'month' => 'required',
+            'discount' => 'required|in:Yes,No',
+            'status' => 'required|in:Paid,Unpaid',
         ]);
+
+        $data = $request->all();
+
+        FeeCollection::create($data);
+
+        return redirect()->route('fee_collection.create')
+            ->with('success', 'Fee collection recorded successfully!')
+            ->with('show_invoice', true)
+            ->with('invoice_data', [
+                'class_id' => $request->class_id,
+                'student_id' => $request->student_id,
+                'student_name' => AdmitStudent::find($request->student_id)->name ?? 'N/A',
+                'status' => $request->status,
+                'fee_type' => $request->fee_type,
+                'fee_amount' => $request->fee_amount,
+                'month' => $request->month,
+                'paid_date' => now()->format('d M, Y'),
+                'discount' => $request->discount,
+            ]);
     }
-
-    $request->validate([
-        'class_id' => 'required|exists:manage_classes,id',
-        'student_id' => 'required|exists:admit_students,id',
-        'fee_type' => 'required|array',
-        'fee_amount' => 'required|numeric',
-        'month' => 'required',
-        'discount' => 'required|in:Yes,No',
-        'status' => 'required|in:Paid,Unpaid',
-    ]);
-
-    $data = $request->all();
-
-    FeeCollection::create($data);
-
-    return redirect()->route('fee_collection.create')
-        ->with('success', 'Fee collection recorded successfully!')
-        ->with('show_invoice', true)
-        ->with('invoice_data', [
-            'class_id' => $request->class_id,
-            'student_id' => $request->student_id,
-            'student_name' => AdmitStudent::find($request->student_id)->name ?? 'N/A',
-            'status' => $request->status,
-            'fee_type' => $request->fee_type,
-            'fee_amount' => $request->fee_amount,
-            'month' => $request->month,
-            'paid_date' => now()->format('d M, Y'),
-            'discount' => $request->discount,
-        ]);
-}
-
 
     public function getStudentsByClass($class_id)
     {
         $students = AdmitStudent::where('class_id', $class_id)->get();
         return response()->json($students);
     }
-
 
 
 }

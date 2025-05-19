@@ -9,10 +9,10 @@ return new class extends Migration {
     {
         Schema::create('teacher_attendance', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('staff_id')->constrained('staff')->onDelete('cascade'); // Foreign key to staff table
+            $table->foreignId('staff_id')->constrained('staff')->onDelete('cascade');
             $table->date('date');
             $table->enum('status', ['present', 'absent'])->default('absent');
-            $table->timestamps(); // Created at and updated at timestamps
+            $table->timestamps();
         });
     }
 

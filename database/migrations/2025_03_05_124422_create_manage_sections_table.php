@@ -12,7 +12,7 @@ class CreateManageSectionsTable extends Migration
             $table->id();
             $table->string('name');
             $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
-            $table->foreignId('teacher_id')->constrained('staff')->onDelete('cascade'); // Reference staff table
+            $table->foreignId('teacher_id')->constrained('staff')->onDelete('cascade');
             $table->timestamps();
         });
     }

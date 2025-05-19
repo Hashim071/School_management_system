@@ -29,9 +29,6 @@ class Staff extends Model
         'joining_date' => 'datetime',  // This will ensure joining_date is a Carbon instance
     ];
 
-    /**
-     * Relationship with User
-     */
     public function user()
     {
         return $this->belongsTo(User::class);

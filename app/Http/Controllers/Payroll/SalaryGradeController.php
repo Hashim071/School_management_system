@@ -99,13 +99,11 @@ class SalaryGradeController extends Controller
         return redirect()->route('payroll.salary_grade.index')->with('success', 'Salary grade updated successfully');
     }
 
-
     public function getStaffByType($type)
     {
         $staff = Staff::where('staff_type', $type)->get();
         return response()->json($staff);
     }
-
     public function destroy($id)
     {
         // Find the salary grade by ID

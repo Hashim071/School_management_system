@@ -8,15 +8,15 @@
                     <li><a href="{{ route('admin.dashboard') }}"
                             class="text-gray-200 fw-normal text-15 hover-text-main-600">Home</a></li>
                     <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
-                    <li><span class="text-main-600 fw-normal text-15">Manage Staff</span></li>
+                    <li><span class="text-main-600 fw-normal text-15">All Staff</span></li>
                 </ul>
             </div>
-            <div class="flex-align gap-8 flex-wrap">
+            {{-- <div class="flex-align gap-8 flex-wrap">
                 <button type="button" class="btn btn-main text-sm btn-sm px-24 py-12 d-flex align-items-center gap-8"
                     data-bs-toggle="modal" data-bs-target="#addStaffModal">
                     Add New Staff
                 </button>
-            </div>
+            </div> --}}
         </div>
 
         <div class="card overflow-hidden">
@@ -32,7 +32,7 @@
                             <th class="h6 text-gray-300">Specialization</th>
                             <th class="h6 text-gray-300">Experience</th>
                             <th class="h6 text-gray-300">Joining Date</th>
-                            <th class="h6 text-gray-300">Actions</th>
+                            {{-- <th class="h6 text-gray-300">Actions</th> --}}
                         </tr>
                     </thead>
                     <tbody>
@@ -76,7 +76,7 @@
                                         class="h6 mb-0 fw-medium text-gray-300">{{ $staffMember->joining_date->format('d M, Y') }}</span>
                                 </td>
 
-                                <td>
+                                {{-- <td>
                                     <!-- Edit Button -->
                                     <button
                                         class="bg-main-50 text-main-600 py-2 px-14 rounded-pill hover-bg-main-600 hover-text-white"
@@ -89,11 +89,11 @@
                                         data-bs-toggle="modal" data-bs-target="#deleteStaffModal{{ $staffMember->id }}">
                                         Delete
                                     </button>
-                                </td>
+                                </td> --}}
                             </tr>
 
                             <!-- Edit Staff Modal -->
-                            <div class="modal fade" id="editStaffModal{{ $staffMember->id }}" tabindex="-1" aria-labelledby="editStaffModalLabel{{ $staffMember->id }}" aria-hidden="true">
+                            {{-- <div class="modal fade" id="editStaffModal{{ $staffMember->id }}" tabindex="-1" aria-labelledby="editStaffModalLabel{{ $staffMember->id }}" aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header">
@@ -169,12 +169,11 @@
                                         </form>
                                     </div>
                                 </div>
-                            </div>
-
+                            </div> --}}
 
 
                             <!-- Delete Staff Modal -->
-                            <div class="modal fade" id="deleteStaffModal{{ $staffMember->id }}" tabindex="-1"
+                            {{-- <div class="modal fade" id="deleteStaffModal{{ $staffMember->id }}" tabindex="-1"
                                 aria-labelledby="deleteStaffModalLabel{{ $staffMember->id }}" aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
@@ -200,7 +199,7 @@
                                         </form>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
                         @endforeach
                     </tbody>
                 </table>
@@ -211,11 +210,8 @@
         </div>
 
 
-
-
-
         <!-- Add Staff Modal -->
-        <div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffModalLabel"
+        {{-- <div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffModalLabel"
             aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -259,7 +255,7 @@
                     </form>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
     </div>
 @endsection

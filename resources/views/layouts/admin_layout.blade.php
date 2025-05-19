@@ -77,9 +77,10 @@
                         <li class="sidebar-menu__item">
                             <a href="{{ route('admin.dashboard') }}" class="sidebar-menu__link">
                                 <span class="icon"><i class="ph ph-squares-four"></i></span>
-                                <span class="text">Dashboard</span>
+                                <span class="text">Admin Dashboard</span>
                             </a>
                         </li>
+
 
                         {{-- All Classes --}}
                         <li class="sidebar-menu__item has-dropdown">
@@ -88,29 +89,42 @@
                                 <span class="text">Class</span>
                             </a>
                             <ul class="sidebar-submenu">
+                                {{-- All Classes --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('classes.index') }}" class="sidebar-submenu__link">
-                                        All Classes </a>
+                                        <span class="icon"><i class="ph ph-chalkboard"></i></span> All Classes
+                                    </a>
                                 </li>
+                                {{-- All Sections --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('sections.index') }}" class="sidebar-submenu__link">
-                                        All Sections </a>
+                                        <span class="icon"><i class="ph ph-grid"></i></span> All Sections
+                                    </a>
                                 </li>
+                                {{-- Teacher Schedules --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('schedules.index') }}" class="sidebar-submenu__link">
-                                        Class Schedules </a>
+                                        <span class="icon"><i class="ph ph-calendar"></i></span> Teacher Timetables
+                                    </a>
                                 </li>
 
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{route('student_schedule.index')}}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-calendar"></i></span> Student Timetables
+                                    </a>
+                                </li>
                             </ul>
                         </li>
+
 
                         {{-- Subjects --}}
                         <li class="sidebar-menu__item">
                             <a href="{{ route('subjects.index') }}" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-graduation-cap"></i></span>
+                                <span class="icon"><i class="ph ph-book"></i></span>
                                 <span class="text">Subjects</span>
                             </a>
                         </li>
+
 
                         {{-- Students List --}}
                         <li class="sidebar-menu__item has-dropdown">
@@ -119,156 +133,256 @@
                                 <span class="text">Students</span>
                             </a>
                             <ul class="sidebar-submenu">
+                                {{-- Admit Student --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('students.index') }}" class="sidebar-submenu__link">
-                                        Admit Student </a>
+                                        <span class="icon"><i class="ph ph-user-plus"></i></span> Admit Student
+                                    </a>
                                 </li>
+                                {{-- Academic Session --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('academic_sessions.index') }}" class="sidebar-submenu__link">
-                                        Academic Session </a>
+                                        <span class="icon"><i class="ph ph-calendar-check"></i></span> Academic
+                                        Session
+                                    </a>
                                 </li>
                             </ul>
                         </li>
 
-                        {{-- Daily Attendance  --}}
+
+                        {{-- Daily Attendance --}}
                         <li class="sidebar-menu__item has-dropdown">
                             <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users"></i></span>
+                                <span class="icon"><i class="ph ph-calendar-check"></i></span> <!-- Updated Icon -->
                                 <span class="text">Daily Attendance</span>
                             </a>
                             <ul class="sidebar-submenu">
+                                {{-- Student Attendance --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('student_attendance.index') }}" class="sidebar-submenu__link">
-                                        Student Attendance </a>
+                                        <span class="icon"><i class="ph ph-clipboard"></i></span> Student Attendance
+                                    </a>
                                 </li>
+                                {{-- Teacher Attendance --}}
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{route('teacher_attendance.index')}}" class="sidebar-submenu__link">
-                                        Teacher Attendance </a>
-                                </li>
-                            </ul>
-                        </li>
-
-                        {{-- Staff --}}
-                        <li class="sidebar-menu__item has-dropdown">
-                            <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users"></i></span>
-                                <span class="text">Staff</span>
-                            </a>
-                            <ul class="sidebar-submenu">
-
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('staff.index') }}" class="sidebar-submenu__link">
-                                        Staff List </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('accountants.index') }}" class="sidebar-submenu__link">
-                                        Accountants </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teachers.index') }}" class="sidebar-submenu__link">
-                                        Teacher </a>
+                                    <a href="{{ route('teacher_attendance.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Teacher
+                                        Attendance
+                                    </a>
                                 </li>
                             </ul>
                         </li>
 
-                        {{-- Exams --}}
+                        {{-- Manage Leave --}}
                         <li class="sidebar-menu__item has-dropdown">
                             <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users"></i></span>
-                                <span class="text">Exams</span>
+                                <span class="icon"><i class="ph ph-calendar-check"></i></span> <!-- Updated Icon -->
+                                <span class="text">Manage Leave</span>
                             </a>
                             <ul class="sidebar-submenu">
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('exams.index') }}" class="sidebar-submenu__link">
-                                        Exam List </a>
+                                    <a href="{{ route('leave-type.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-clipboard"></i></span> Leave Type
+                                    </a>
                                 </li>
 
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{route('exam.schedule.index')}}" class="sidebar-submenu__link">
-                                        Exam Schedule </a>
+                                    <a href="{{ route('student_leave.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Student
+                                        Leave
+                                        Application
+                                    </a>
                                 </li>
 
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('marks_entry.index') }}" class="sidebar-submenu__link">
-                                        Marks Entry </a>
-                                </li>
-
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{route('marksheet.form')}}" class="sidebar-submenu__link">
-                                        Marks Sheet </a>
-                                </li>
-
-                            </ul>
-                        </li>
-
-                        {{-- Generate Cards --}}
-                        <li class="sidebar-menu__item has-dropdown">
-                            <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users"></i></span>
-                                <span class="text">Generate Card</span>
-                            </a>
-                            <ul class="sidebar-submenu">
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('student_cards.index') }}" class="sidebar-submenu__link">
-                                        Student ID Card </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('staff_cards.index') }}" class="sidebar-submenu__link">
-                                        Staff ID Card </a>
-                                </li>
-
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{route('admit_cards.generate_form')}}" class="sidebar-submenu__link">
-                                        Student Admit Card </a>
-                                </li>
-                            </ul>
-                        </li>
-
-                        {{-- Accounts  --}}
-                        <li class="sidebar-menu__item has-dropdown">
-                            <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users"></i></span>
-                                <span class="text">Accounts</span>
-                            </a>
-                            <ul class="sidebar-submenu">
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('fee_collection.create') }}" class="sidebar-submenu__link">
-                                        Fee Collections </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('fee_types.index') }}" class="sidebar-submenu__link">
-                                        Fee Type </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('discounts.index') }}" class="sidebar-submenu__link">
-                                        Discounts </a>
-                                </li>
-                            </ul>
-                        </li>
-
-                        {{-- Payroll  --}}
-                        <li class="sidebar-menu__item has-dropdown">
-                            <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users"></i></span>
-                                <span class="text">Payroll</span>
-                            </a>
-                            <ul class="sidebar-submenu">
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{route('payroll.salary_grade.index')}}" class="sidebar-submenu__link">
-                                        Salary Grade </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{route('payroll.salary_payment.index')}}" class="sidebar-submenu__link">
-                                        Salary Payment
+                                    <a href="{{ route('teacher-leave.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Teacher
+                                        Leave
+                                        Application
                                     </a>
                                 </li>
 
                                 <li class="sidebar-submenu__item">
                                     <a href="" class="sidebar-submenu__link">
-                                        Salary History </a>
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Waiting
+                                        Application
+                                    </a>
+                                </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Approved
+                                        Application
+                                    </a>
+                                </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Declined
+                                        Application
+                                    </a>
                                 </li>
                             </ul>
                         </li>
+
+
+                        {{-- Staff --}}
+                        <li class="sidebar-menu__item has-dropdown">
+                            <a href="javascript:void(0)" class="sidebar-menu__link">
+                                <span class="icon"><i class="ph ph-users-three"></i></span> <!-- Updated Icon -->
+                                <span class="text">Staff</span>
+                            </a>
+                            <ul class="sidebar-submenu">
+                                {{-- Staff List --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('staff.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-list"></i></span> Staff List
+                                    </a>
+                                </li>
+                                {{-- Accountants --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('accountants.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-calculator"></i></span> Accountants
+                                    </a>
+                                </li>
+                                {{-- Teachers --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('teachers.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Teacher
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+
+                        {{-- Exams --}}
+                        <li class="sidebar-menu__item has-dropdown">
+                            <a href="javascript:void(0)" class="sidebar-menu__link">
+                                <span class="icon"><i class="ph ph-graduation-cap"></i></span> <!-- Exam Icon -->
+                                <span class="text">Exams</span>
+                            </a>
+                            <ul class="sidebar-submenu">
+                                {{-- Exam List --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('exams.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-list"></i></span> Exam List
+                                    </a>
+                                </li>
+                                {{-- Exam Schedule --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('exam.schedule.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-calendar-check"></i></span> Exam Schedule
+                                    </a>
+                                </li>
+                                {{-- Marks Entry --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('marks_entry.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-pencil-simple"></i></span> Marks Entry
+                                    </a>
+                                </li>
+                                {{-- Marks Sheet --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('marksheet.form') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-file-text"></i></span> Marks Sheet
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+
+                        {{-- Generate Cards --}}
+                        <li class="sidebar-menu__item has-dropdown">
+                            <a href="javascript:void(0)" class="sidebar-menu__link">
+                                <span class="icon"><i class="ph ph-credit-card"></i></span>
+                                <!-- Generate Card Icon -->
+                                <span class="text">Generate Card</span>
+                            </a>
+                            <ul class="sidebar-submenu">
+                                {{-- Student ID Card --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('student_cards.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-cardholder"></i></span> Student ID Card
+                                    </a>
+                                </li>
+                                {{-- Staff ID Card --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('staff_cards.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-badge"></i></span> Staff ID Card
+                                    </a>
+                                </li>
+                                {{-- Student Admit Card --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('admit_cards.generate_form') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-file-earmark"></i></span> Student Admit
+                                        Card
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Accounts --}}
+                        <li class="sidebar-menu__item has-dropdown">
+                            <a href="javascript:void(0)" class="sidebar-menu__link">
+                                <span class="icon"><i class="ph ph-wallet"></i></span> <!-- Accounts Icon -->
+                                <span class="text">Accounts</span>
+                            </a>
+                            <ul class="sidebar-submenu">
+                                {{-- Fee Collections --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('fee_collection.create') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-money"></i></span> Fee Collections
+                                    </a>
+                                </li>
+
+                                {{-- Fee Type --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('fee_types.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-tags"></i></span> Fee Type
+                                    </a>
+                                </li>
+
+                                {{-- Discounts --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('discounts.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-percent"></i></span> Discounts
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+
+                        {{-- Payroll --}}
+                        <li class="sidebar-menu__item has-dropdown">
+                            <a href="javascript:void(0)" class="sidebar-menu__link">
+                                <span class="icon"><i class="ph ph-briefcase"></i></span>
+                                <!-- Alternative Payroll Icon -->
+                                <span class="text">Payroll</span>
+                            </a>
+
+                            <ul class="sidebar-submenu">
+                                {{-- Salary Grade --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('payroll.salary_grade.index') }}"
+                                        class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-clipboard"></i></span> Salary Grade
+                                    </a>
+                                </li>
+                                {{-- Salary Payment --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('payroll.salary_payment.index') }}"
+                                        class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-credit-card"></i></span> Salary Payment
+                                    </a>
+                                </li>
+                                {{-- Salary History --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-history"></i></span> Salary History
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
 
                     </ul>
                 </div>

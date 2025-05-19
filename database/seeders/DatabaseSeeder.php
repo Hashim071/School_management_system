@@ -34,6 +34,8 @@ class DatabaseSeeder extends Seeder
             SalaryGradeSeeder::class,
             ExamScheduleSeeder::class,
             MarksEntrySeeder::class,
+            LeaveTypeSeeder::class,
+
         ]);
     }
 }

@@ -1,6 +1,5 @@
 @extends('layouts.admin_layout')
 @section('content')
-
     {{-- <div class="dashboard-main-wrapper"> --}}
 
     <div class="dashboard-body">
@@ -12,33 +11,36 @@
                     <div class="col-xxl-3 col-sm-6">
                         <div class="card">
                             <div class="card-body">
-                                <h4 class="mb-2">155+</h4>
+                                <h4 class="mb-2">{{ $totalStaff }}</h4>
                                 <span class="text-gray-600">Total Staff</span>
                                 <div class="flex-between gap-8 mt-16">
                                     <span
-                                        class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-600 text-white text-2xl"><i
-                                            class="ph-fill ph-book-open"></i></span>
-                                    <div id="complete-course" class="remove-tooltip-title rounded-tooltip-value">
-                                    </div>
+                                        class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-600 text-white text-2xl">
+                                        <i class="ph-fill ph-book-open"></i>
+                                    </span>
+                                    <div id="complete-course" class="remove-tooltip-title rounded-tooltip-value"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="col-xxl-3 col-sm-6">
                         <div class="card">
                             <div class="card-body">
-                                <h4 class="mb-2">39+</h4>
+                                <h4 class="mb-2">{{ $totalStudents }}</h4>
                                 <span class="text-gray-600">Total Students</span>
                                 <div class="flex-between gap-8 mt-16">
                                     <span
-                                        class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-two-600 text-white text-2xl"><i
-                                            class="ph-fill ph-certificate"></i></span>
+                                        class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-two-600 text-white text-2xl">
+                                        <i class="ph-fill ph-certificate"></i>
+                                    </span>
                                     <div id="earned-certificate" class="remove-tooltip-title rounded-tooltip-value">
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="col-xxl-3 col-sm-6">
                         <div class="card">
                             <div class="card-body">

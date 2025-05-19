@@ -17,8 +17,7 @@ class ExamScheduleController extends Controller
         $exams = ExamList::all();
         $classes = ManageClass::all();
         $subjects = Subject::all();
-        $examSchedules = ExamSchedule::with(['exam', 'class', 'subject'])->get(); // Get all exam schedules with relationships
-
+        $examSchedules = ExamSchedule::with(['exam', 'class', 'subject'])->get();
         return view('exams.exam_schedule', compact('exams', 'classes', 'subjects', 'examSchedules'));
     }
 

@@ -117,7 +117,6 @@ class ScheduleController extends Controller
         ]);
     }
 
-
     public function getSchedule($classId, $teacherId)
     {
         $schedules = Schedule::where('class_id', $classId)
@@ -135,7 +134,6 @@ class ScheduleController extends Controller
             ];
         }));
     }
-
 
     public function getScheduleByTeacher($teacherId)
     {

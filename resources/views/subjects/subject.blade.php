@@ -110,7 +110,7 @@
                                     <option value="" disabled>Select Teacher</option>
                                     @foreach ($teachers as $teacher)
                                         <option value="{{ $teacher->id }}"
-                                            {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>{{ $teacher->name }}
+                                            {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>{{ $teacher->staff_id }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -174,7 +174,7 @@
                                         @foreach ($teachers as $teacher)
                                             <option value="{{ $teacher->id }}"
                                                 {{ $subject->teacher_id == $teacher->id ? 'selected' : '' }}>
-                                                {{ $teacher->name }}</option>
+                                                {{ $teacher->staff_id }}</option>
                                         @endforeach
                                     </select>
                                     @error('teacher_id')

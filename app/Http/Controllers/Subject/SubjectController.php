@@ -48,7 +48,6 @@ class SubjectController extends Controller
         return redirect()->route('subjects.index')->with('success', 'Subject updated successfully');
     }
 
-
     public function getSubjectsByClass($classId)
     {
         $subjects = Subject::where('class_id', $classId)->select('id', 'name')->get();
@@ -56,13 +55,11 @@ class SubjectController extends Controller
         return response()->json($subjects);
     }
 
-    /**
-     * Remove the specified subject from storage.
-     */
     public function destroy(Subject $subject)
     {
         $subject->delete();
 
         return redirect()->route('subjects.index')->with('success', 'Subject deleted successfully');
     }
+
 }

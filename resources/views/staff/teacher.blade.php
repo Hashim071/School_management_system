@@ -8,7 +8,7 @@
                     <li><a href="{{ route('admin.dashboard') }}" class="text-gray-200 fw-normal text-15 hover-text-main-600">
                             Home</a></li>
                     <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
-                    <li><span class="text-main-600 fw-normal text-15">Manage Teachers</span></li>
+                    <li><span class="text-main-600 fw-normal text-15">All Teachers</span></li>
                 </ul>
             </div>
             <div class="flex-align gap-8 flex-wrap">

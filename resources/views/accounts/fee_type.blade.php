@@ -157,8 +157,6 @@
                                         </div>
                                     </div>
                                 @endforeach
-
-
                             </tr>
                         @endforeach
                     </tbody>

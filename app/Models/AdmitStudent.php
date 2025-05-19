@@ -36,6 +36,13 @@ class AdmitStudent extends Model
     {
         return $this->hasMany(MarksEntry::class);
     }
+// In AdmitStudent model
+// In AdmitStudent model
+public function user()
+{
+    return $this->belongsTo(User::class, 'admit_student_id'); // Use the correct foreign key column
+}
+
 
 
 }

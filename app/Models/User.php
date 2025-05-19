@@ -22,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -46,4 +47,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function staff()
+    {
+        return $this->hasOne(Staff::class); // Assuming each user has one associated staff record
+    }
+
+    // In User model (User.php)
+    // In User model
+public function admitStudent()
+{
+    // You can define a custom foreign key if necessary.
+    return $this->hasOne(AdmitStudent::class, 'id', 'admit_student_id');
+}
+
+
+
 }

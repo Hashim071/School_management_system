@@ -138,7 +138,8 @@
                             </a>
                             <ul class="sidebar-submenu">
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teachers.student_attendance.index') }}" class="sidebar-submenu__link">
+                                    <a href="{{ route('teachers.student_attendance.index') }}"
+                                        class="sidebar-submenu__link">
                                         Student Attendance </a>
                                 </li>
                             </ul>
@@ -157,7 +158,8 @@
                                 </li>
 
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teachers.exam.schedule.index') }}" class="sidebar-submenu__link">
+                                    <a href="{{ route('teachers.exam.schedule.index') }}"
+                                        class="sidebar-submenu__link">
                                         Exam Schedule </a>
                                 </li>
 

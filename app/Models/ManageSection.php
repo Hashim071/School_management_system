@@ -11,9 +11,9 @@ class ManageSection extends Model
 
     protected $fillable = ['name', 'class_id', 'teacher_id'];
 
-    public function class()
+    public function manageClass()
     {
-        return $this->belongsTo(ManageClass::class);
+        return $this->belongsTo(ManageClass::class, 'class_id');
     }
 
     public function teacher()

@@ -10,7 +10,7 @@ class LoginController extends Controller
 {
     public function showLoginForm()
     {
-        return view('auth.login'); // This should match your Blade file
+        return view('auth.login');
     }
 
     public function login(Request $request)
@@ -25,16 +25,32 @@ class LoginController extends Controller
         if (Auth::attempt($credentials)) {
             $user = Auth::user();
 
-            // Redirect based on user role
+            // Skip staff check for the owner role
             if ($user->role === 'owner') {
                 return redirect()->route('admin.dashboard');
-            } elseif ($user->role === 'staff') {
-                // Redirect teacher to teacher's dashboard
-                if ($user->role === 'staff') {
+            }
+
+            // Check if user has associated staff record only for staff roles
+            if ($user->role === 'staff') {
+                $user->load('staff');  // Eager load staff relationship
+
+                if (!$user->staff) {
+                    return redirect()->route('login')->withErrors(['error' => 'No staff record found.']);
+                }
+
+                // Redirect based on the user's role
+                if ($user->staff->staff_type === 'teacher') {
                     return redirect()->route('teachers.dashboard');
                 }
-            } elseif ($user->role === 'student') {
-                return redirect()->route('student.dashboard');
+
+                if ($user->staff->staff_type === 'accountant') {
+                    return redirect()->route('accountants.dashboard');
+                }
+            }
+
+            // Redirect students based on their role
+            if ($user->role === 'student') {
+                return redirect()->route('admitstudents.dashboard');
             }
 
             return redirect()->route('login')->withErrors(['error' => 'Unauthorized role.']);
@@ -43,10 +59,10 @@ class LoginController extends Controller
         return back()->withErrors(['error' => 'Invalid credentials. Please try again.']);
     }
 
+
     public function logout()
     {
         Auth::logout();
         return redirect()->route('login');
     }
 }
-

@@ -45,8 +45,6 @@ class FeetypeController extends Controller
 }
 
 
-
-
     public function destroy($id)
     {
         FeeType::findOrFail($id)->delete();
