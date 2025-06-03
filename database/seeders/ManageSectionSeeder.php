@@ -9,38 +9,38 @@ use App\Models\Teacher;
 
 class ManageSectionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        // Get all existing classes and teachers (make sure teachers have a valid staff ID)
         $classes = ManageClass::all();
-        $teachers = Teacher::all();  // Ensure this has teachers with valid staff IDs
+        $teachers = Teacher::all();
 
-        // Generate section names starting from 'A'
+        if ($classes->isEmpty() || $teachers->isEmpty()) {
+            $this->command->warn('No classes or teachers available to seed sections.');
+            return;
+        }
+
         $sectionNames = range('A', 'Z');
-        $index = 0;
+        $sectionIndex = 0;
+        $teacherIndex = 0;
 
         foreach ($classes as $class) {
-            foreach ($teachers as $teacher) {
-                // Ensure we don't exceed the available section names
-                if ($index >= count($sectionNames)) {
-                    break 2; // Exit both loops if there are no more section names
-                }
+            // Create 2 sections per class
+            for ($i = 0; $i < 2; $i++) {
+                if ($sectionIndex >= count($sectionNames)) break;
 
-                // Make sure teacher has a valid staff ID (it should be assigned when teachers are created)
-                if ($teacher->staff_id) {
-                    ManageSection::create([
-                        'name' => $sectionNames[$index],
-                        'class_id' => $class->id,
-                        'teacher_id' => $teacher->staff_id, // Use the staff_id for the teacher
-                    ]);
-                    $index++;
-                }
+                $teacher = $teachers[$teacherIndex % $teachers->count()];
+
+                ManageSection::create([
+                    'name' => $sectionNames[$sectionIndex],
+                    'class_id' => $class->id,
+                    'teacher_id' => $teacher->staff_id,
+                ]);
+
+                $sectionIndex++;
+                $teacherIndex++;
             }
         }
+
+        $this->command->info('Sections seeded successfully: 2 per class.');
     }
 }

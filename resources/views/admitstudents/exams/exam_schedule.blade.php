@@ -28,7 +28,7 @@
                     <table class="table table-striped align-middle">
                         <thead>
                             <tr>
-                                <th class="h6 text-gray-300">#</th>
+                                <th class="h6 text-gray-300">ID</th>
                                 <th class="h6 text-gray-300">Exam</th>
                                 <th class="h6 text-gray-300">Class</th>
                                 <th class="h6 text-gray-300">Subject</th>

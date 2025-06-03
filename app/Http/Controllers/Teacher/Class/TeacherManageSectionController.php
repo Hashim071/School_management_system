@@ -12,7 +12,7 @@ class TeacherManageSectionController extends Controller
 {
     public function index()
     {
-        $sections = ManageSection::with('class', 'teacher')->paginate(10);
+        $sections = ManageSection::with('manageClass', 'teacher')->paginate(10);
         $classes = ManageClass::all();
         $teachers = Teacher::all();
         return view('teachers.class.manage_sections', compact('sections', 'classes', 'teachers'));

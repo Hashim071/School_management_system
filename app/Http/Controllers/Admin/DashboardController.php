@@ -18,6 +18,12 @@ class DashboardController extends Controller
         $totalStaff = Staff::count();
         $totalStudents = AdmitStudent::count();
 
-        return view('admin.dashboard', compact('totalStaff', 'totalStudents'));
+        // Count teachers
+        $totalTeachers = Staff::where('staff_type', 'teacher')->count();
+
+        // OR get list of teachers
+        $teachers = Staff::where('staff_type', 'teacher')->get();
+
+        return view('admin.dashboard', compact('totalStaff', 'totalStudents', 'totalTeachers', 'teachers'));
     }
 }

@@ -12,7 +12,7 @@ class StaffListController extends Controller
     // Show the list of all staff (teachers and accountants)
     public function index()
     {
-        $staff = Staff::with(['teacher', 'accountant'])->paginate(10); // Eager loading teachers and accountants
+        $staff = Staff::with(['teacher', 'accountant'])->paginate(10);
         return view('staff.staff_list', compact('staff'));
     }
 

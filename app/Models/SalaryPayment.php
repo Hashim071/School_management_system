@@ -17,7 +17,6 @@ class SalaryPayment extends Model
         'cheque_number',
         'gross_salary',
         'net_salary',
-        // Other fields
     ];
 
     public function staff()

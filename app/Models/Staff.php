@@ -24,9 +24,8 @@ class Staff extends Model
         'status'
     ];
 
-    // Add the casts property to automatically cast joining_date to Carbon instance
     protected $casts = [
-        'joining_date' => 'datetime',  // This will ensure joining_date is a Carbon instance
+        'joining_date' => 'datetime',
     ];
 
     public function user()
@@ -49,4 +48,10 @@ class Staff extends Model
     {
         return $this->hasOne(Accountant::class);
     }
+
+    public function salaryGrade()
+{
+    return $this->hasOne(SalaryGrade::class, 'staff_id', 'id');
+}
+
 }

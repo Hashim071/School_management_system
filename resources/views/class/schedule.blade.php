@@ -20,7 +20,7 @@
                     <li><a href="{{ route('admin.dashboard') }}"
                             class="text-gray-200 fw-normal text-15 hover-text-main-600">Home</a></li>
                     <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
-                    <li><span class="text-main-600 fw-normal text-15">Manage Schedule</span></li>
+                    <li><span class="text-main-600 fw-normal text-15">Teacher Schedule</span></li>
                 </ul>
             </div>
             <div class="flex-align gap-8 flex-wrap">
@@ -30,6 +30,7 @@
                 </button>
             </div>
         </div>
+
 
         <div class="card overflow-hidden">
             <div class="card-body p-0 overflow-x-auto">
@@ -160,31 +161,37 @@
             aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
+
                     <div class="modal-header">
-                        <h5 class="modal-title">View Schedule</h5>
+                        <h5 class="modal-title text-white" id="viewScheduleModalLabel">View Schedule</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
+
                     <div class="modal-body">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="viewClassSelect" class="form-label">Select Class (Optional)</label>
-                                <select class="form-select" id="viewClassSelect" onchange="fetchSchedule()">
-                                    <option value="">All Classes</option>
-                                    @foreach ($classes as $class)
-                                        <option value="{{ $class->id }}">{{ $class->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="viewTeacherSelect" class="form-label">Select Teacher</label>
-                                <select class="form-select" id="viewTeacherSelect" onchange="fetchSchedule()">
-                                    <option value="" selected disabled>Select Teacher</option>
-                                    @foreach ($teachers as $teacher)
-                                        <option value="{{ $teacher->id }}">{{ $teacher->staff->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+                        <table class="table mb-4">
+                            <tr>
+                                <th>Select Class (Optional)</th>
+                                <td colspan="3">
+                                    <select class="form-select" id="viewClassSelect" onchange="fetchSchedule()">
+                                        <option value="">All Classes</option>
+                                        @foreach ($classes as $class)
+                                            <option value="{{ $class->id }}">{{ $class->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Select Teacher</th>
+                                <td colspan="3">
+                                    <select class="form-select" id="viewTeacherSelect" onchange="fetchSchedule()">
+                                        <option value="" selected disabled>Select Teacher</option>
+                                        @foreach ($teachers as $teacher)
+                                            <option value="{{ $teacher->id }}">{{ $teacher->staff->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </td>
+                            </tr>
+                        </table>
 
                         <div class="table-responsive">
                             <table class="table table-bordered" id="scheduleTable">
@@ -206,6 +213,7 @@
                             </table>
                         </div>
                     </div>
+
                     <div class="modal-footer">
                         <button type="button" class="btn btn-success" onclick="printSchedule()">Print</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -262,6 +270,8 @@
             });
         </script>
 
+
+        {{-- View Teacher Schedule Modal Script --}}
         <script>
             function fetchScheduleDirect(teacherId) {
                 document.getElementById('viewTeacherSelect').value = teacherId;
@@ -409,50 +419,22 @@
             });
         </script>
 
+        {{-- View Modal CSS --}}
+        <style>
+            .modal-header {
+                background-color: #5f4b8b;
+                color: white;
+            }
+
+            .table th {
+                background-color: #f4f4f9;
+                font-weight: bold;
+            }
+
+            .table td {
+                font-size: 14px;
+            }
+        </style>
 
     </div>
 @endsection
-
-{{-- <script>
-    // Add after row.innerHTML
-    row.querySelectorAll('select[name="teachers[]"], input[name="start_time[]"], input[name="end_time[]"]').forEach(
-        input => {
-            input.addEventListener('change', () => {
-                const teacherId = row.querySelector('select[name="teachers[]"]').value;
-                const startTime = row.querySelector('input[name="start_time[]"]').value;
-                const endTime = row.querySelector('input[name="end_time[]"]').value;
-                const checkedDays = Array.from(row.querySelectorAll('input[type="checkbox"]:checked'))
-                    .map(dayCheckbox => dayCheckbox.value);
-
-                if (teacherId && startTime && endTime && checkedDays.length > 0) {
-                    fetch('/check-schedule-clash', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                    .getAttribute('content'),
-                            },
-                            body: JSON.stringify({
-                                teacher_id: teacherId,
-                                start_time: startTime,
-                                end_time: endTime,
-                                days: checkedDays
-                            })
-                        })
-                        .then(res => res.json())
-                        .then(data => {
-                            let warningEl = row.querySelector('.clash-warning');
-                            if (!warningEl) {
-                                warningEl = document.createElement('div');
-                                warningEl.classList.add('text-danger', 'clash-warning', 'mt-1');
-                                row.appendChild(warningEl);
-                            }
-
-                            warningEl.textContent = data.clash ?
-                                '⚠️ This teacher already has a class scheduled at this time on selected day(s).' :
-                                '';
-                        });
-                }
-            });
-        });
-</script> --}}

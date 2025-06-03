@@ -38,7 +38,6 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 
-
 </head>
 
 <body>
@@ -77,7 +76,7 @@
                         <li class="sidebar-menu__item">
                             <a href="{{ route('admitstudents.dashboard') }}" class="sidebar-menu__link">
                                 <span class="icon"><i class="ph ph-squares-four"></i></span>
-                                <span class="text">Dashboard</span>
+                                <span class="text"> Student Dashboard</span>
                             </a>
                         </li>
 
@@ -89,7 +88,7 @@
                             </a>
                             <ul class="sidebar-submenu">
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{route('studentschedules.index')}}" class="sidebar-submenu__link">
+                                    <a href="{{route('admitstudent.student_schedule.index')}}" class="sidebar-submenu__link">
                                         Class Schedules </a>
                                 </li>
 
@@ -118,7 +117,7 @@
 
                         {{-- Subjects --}}
                         <li class="sidebar-menu__item">
-                            <a href="" class="sidebar-menu__link">
+                            <a href="{{route('student.subjects.index')}}" class="sidebar-menu__link">
                                 <span class="icon"><i class="ph ph-graduation-cap"></i></span>
                                 <span class="text">Subjects</span>
                             </a>

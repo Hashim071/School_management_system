@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up()
     {
-        Schema::create('teacher_attendance', function (Blueprint $table) {
+        Schema::create('staff_attendance', function (Blueprint $table) {
             $table->id();
             $table->foreignId('staff_id')->constrained('staff')->onDelete('cascade');
             $table->date('date');
@@ -18,6 +18,6 @@ return new class extends Migration {
 
     public function down()
     {
-        Schema::dropIfExists('teacher_attendance');
+        Schema::dropIfExists('staff_attendance');
     }
 };

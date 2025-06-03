@@ -107,10 +107,10 @@
                                 <label for="teacher_id" class="form-label">Teacher</label>
                                 <select class="form-select @error('teacher_id') is-invalid @enderror" id="teacher_id"
                                     name="teacher_id" required>
-                                    <option value="" disabled>Select Teacher</option>
+                                    <option value="" >Select Teacher</option>
                                     @foreach ($teachers as $teacher)
                                         <option value="{{ $teacher->id }}"
-                                            {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>{{ $teacher->staff_id }}
+                                            {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>{{ $teacher->staff->name }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -174,7 +174,7 @@
                                         @foreach ($teachers as $teacher)
                                             <option value="{{ $teacher->id }}"
                                                 {{ $subject->teacher_id == $teacher->id ? 'selected' : '' }}>
-                                                {{ $teacher->staff_id }}</option>
+                                                {{ $teacher->staff->name }}</option>
                                         @endforeach
                                     </select>
                                     @error('teacher_id')

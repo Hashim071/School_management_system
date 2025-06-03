@@ -17,7 +17,7 @@ class CreateStudentLeaveApplicationsTable extends Migration
             $table->date('leave_from');
             $table->date('leave_to');
             $table->text('leave_reason');
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->enum('status', ['pending', 'approved', 'declined'])->default('pending');
             $table->timestamps();
         });
     }

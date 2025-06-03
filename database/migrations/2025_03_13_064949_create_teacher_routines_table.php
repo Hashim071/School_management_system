@@ -11,8 +11,8 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
             $table->foreignId('subject_id')->constrained('subjects')->onDelete('cascade');
-            $table->foreignId('teacher_id')->constrained('staff')->onDelete('cascade'); // Reference staff table
-            $table->string('day'); // Example: Monday, Tuesday
+            $table->foreignId('teacher_id')->constrained('staff')->onDelete('cascade');
+            $table->string('day');
             $table->time('start_time');
             $table->time('end_time');
             $table->timestamps();

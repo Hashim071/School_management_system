@@ -2,65 +2,64 @@
 
 namespace Database\Seeders;
 
-use App\Models\Schedule;
-use App\Models\ManageClass;
-use App\Models\Teacher;
-use App\Models\Subject;
 use Illuminate\Database\Seeder;
+use App\Models\Schedule;
+use App\Models\Teacher;
+use App\Models\ManageClass;
+use App\Models\Subject;
 
 class ScheduleSeeder extends Seeder
 {
     public function run()
     {
-        // Get class, teacher, and subject records
-        $class1 = ManageClass::where('name', 'Class 9')->first();
-        $class2 = ManageClass::where('name', 'Class 10')->first();
+        $teachers = Teacher::all();
+        $classes = ManageClass::all();
+        $subjects = Subject::all();
 
-        $teacher1 = Teacher::whereHas('staff', function ($q) {
-            $q->where('name', 'John Doe');
-        })->first();
-
-        $teacher2 = Teacher::whereHas('staff', function ($q) {
-            $q->where('name', 'Jane Smith');
-        })->first();
-
-        $subject1 = Subject::where('name', 'Mathematics')->first();
-        $subject2 = Subject::where('name', 'Science')->first();
-
-        // Validation
-        if (!$class1 || !$class2 || !$teacher1 || !$teacher2 || !$subject1 || !$subject2) {
-            dd('Error: Missing required class, teacher, or subject data.');
+        if ($teachers->isEmpty() || $classes->isEmpty() || $subjects->isEmpty()) {
+            $this->command->error('Please seed teachers, classes, and subjects tables first.');
+            return;
         }
 
-        // Seed sample schedules
-        Schedule::create([
-            'class_id'    => $class1->id,
-            'subject_id'  => $subject1->id,
-            'teacher_id'  => $teacher1->id,
-            'timings'     => '08:00 - 09:00',
-            'start_time'  => '08:00:00',
-            'end_time'    => '09:00:00',
-            'day'         => 'Mon, Tue',
-        ]);
+        $days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        $teacherIndex = 0;
 
-        Schedule::create([
-            'class_id'    => $class1->id,
-            'subject_id'  => $subject2->id,
-            'teacher_id'  => $teacher2->id,
-            'timings'     => '09:00 - 10:00',
-            'start_time'  => '09:00:00',
-            'end_time'    => '10:00:00',
-            'day'         => 'Wed, Thu',
-        ]);
+        foreach ($classes as $class) {
+            // Filter subjects specifically linked to this class
+            $classSubjects = $subjects->where('class_id', $class->id);
 
-        Schedule::create([
-            'class_id'    => $class2->id,
-            'subject_id'  => $subject1->id,
-            'teacher_id'  => $teacher1->id,
-            'timings'     => '10:00 - 11:00',
-            'start_time'  => '10:00:00',
-            'end_time'    => '11:00:00',
-            'day'         => 'Fri',
-        ]);
+            if ($classSubjects->isEmpty()) {
+                $this->command->warn("⚠️ No subjects found for class: {$class->name}");
+                continue;
+            }
+
+            foreach ($classSubjects as $subject) {
+                // Get teacher in round-robin fashion
+                $teacher = $teachers[$teacherIndex % $teachers->count()];
+
+                // Random timing logic
+                $startHour = rand(8, 13);
+                $startTime = sprintf('%02d:00:00', $startHour);
+                $endTime = sprintf('%02d:00:00', $startHour + 1);
+                $timings = date('g:i A', strtotime($startTime)) . ' - ' . date('g:i A', strtotime($endTime));
+                $day = $days[array_rand($days)];
+
+                Schedule::create([
+                    'teacher_id' => $teacher->id,
+                    'class_id' => $class->id,
+                    'subject_id' => $subject->id,
+                    'timings' => $timings,
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'day' => $day,
+                ]);
+
+                $this->command->line("✔ Scheduled: {$subject->name} for {$class->name} with {$teacher->staff->name} on {$day} at {$timings}");
+
+                $teacherIndex++;
+            }
+        }
+
+        $this->command->info('✅ Schedules seeded successfully for each class and subject.');
     }
 }

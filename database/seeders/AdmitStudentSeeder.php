@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\AdmitStudent;
 use App\Models\User;
+use App\Models\AdmitStudent;
+use App\Models\ManageClass;
 use App\Models\ManageSection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -12,56 +13,56 @@ class AdmitStudentSeeder extends Seeder
 {
     public function run()
     {
-        // Fetch sections for class 1 and 2
-        $class1Sections = ManageSection::where('class_id', 1)->get();
-        $class2Sections = ManageSection::where('class_id', 2)->get();
+        $classes = [
+            'Class 9' => [
+                ['name' => 'Michael Hussey', 'gender' => 'Male', 'email' => 'mike.hussey@example.com', 'guardian' => 'Mr. Mike'],
+                ['name' => 'Fatima Noor', 'gender' => 'Female', 'email' => 'fatima.noor@example.com', 'guardian' => 'Mr. Noor'],
+            ],
+            'Class 10' => [
+                ['name' => 'Ali Khan', 'gender' => 'Male', 'email' => 'ali.khan@example.com', 'guardian' => 'Mrs. Khan'],
+                ['name' => 'Ayesha Raza', 'gender' => 'Female', 'email' => 'ayesha.raza@example.com', 'guardian' => 'Mr. Raza'],
+            ],
+            'Class 11' => [
+                ['name' => 'Hamza Siddiq', 'gender' => 'Male', 'email' => 'hamza.siddiq@example.com', 'guardian' => 'Mrs. Siddiq'],
+                ['name' => 'Sarah Ahmed', 'gender' => 'Female', 'email' => 'sarah.ahmed@example.com', 'guardian' => 'Mr. Ahmed'],
+            ],
+        ];
 
-        // Seed students for class 1
-        $student1 = AdmitStudent::create([
-            'name' => 'Michael Hussey',
-            'guardian' => 'Mr. Mike',
-            'class_id' => 1,
-            'section_id' => $class1Sections->first()->id, // Assign to the first section
-            'roll_no' => 101,
-            'birthday' => '2010-05-15',
-            'gender' => 'Male',
-            'address' => '123 Main Street, City, Country',
-            'phone_number' => '1234567890',
-            'email' => 'mike.hussey@example.com',
-            'password' => Hash::make('password123'),
-        ]);
+        $rollNo = 100;
 
-        // Create a corresponding User record for the student
-        User::create([
-            'name' => 'Michael Hussey',
-            'email' => 'mike.hussey@example.com',
-            'password' => Hash::make('password123'),
-            'role' => 'student', // Ensure the role is 'student'
-        ]);
+        foreach ($classes as $className => $students) {
+            $class = ManageClass::where('name', $className)->first();
+            if (!$class) continue;
 
-        // Repeat for other students
-        $student2 = AdmitStudent::create([
-            'name' => 'Mike Warner',
-            'guardian' => 'Mrs. Trott',
-            'class_id' => 1,
-            'section_id' => $class1Sections->get(1)->id, // Assign to the second section
-            'roll_no' => 102,
-            'birthday' => '2011-07-20',
-            'gender' => 'Female',
-            'address' => '456 Oak Street, City, Country',
-            'phone_number' => '9876543210',
-            'email' => 'mike.warner@example.com',
-            'password' => Hash::make('password123'),
-        ]);
+            $sections = ManageSection::where('class_id', $class->id)->get();
+            if ($sections->isEmpty()) continue;
 
-        User::create([
-            'name' => 'Mike Warner',
-            'email' => 'mike.warner@example.com',
-            'password' => Hash::make('password123'),
-            'role' => 'student', // Set role as 'student'
-        ]);
+            foreach ($students as $index => $student) {
+                $section = $sections[$index % $sections->count()];
 
-        // Continue for other students...
+                AdmitStudent::create([
+                    'name' => $student['name'],
+                    'guardian' => $student['guardian'],
+                    'class_id' => $class->id,
+                    'section_id' => $section->id,
+                    'roll_no' => ++$rollNo,
+                    'birthday' => '2010-01-01',
+                    'gender' => $student['gender'],
+                    'address' => 'Some Address, City',
+                    'phone_number' => '03' . rand(100000000, 999999999),
+                    'email' => $student['email'],
+                    'password' => Hash::make('password123'),
+                ]);
+
+                User::create([
+                    'name' => $student['name'],
+                    'email' => $student['email'],
+                    'password' => Hash::make('password123'),
+                    'role' => 'student',
+                ]);
+            }
+        }
+
+        $this->command->info('✅ Students admitted successfully into Class 9, 10, and 11.');
     }
 }
-

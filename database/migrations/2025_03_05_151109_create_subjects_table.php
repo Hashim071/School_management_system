@@ -12,7 +12,7 @@ class CreateSubjectsTable extends Migration
             $table->id();
             $table->string('name');
             $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
-            $table->foreignId('teacher_id')->nullable()->constrained('teachers')->onDelete('set null'); // <-- Add this line
+            $table->foreignId('teacher_id')->nullable()->constrained('teachers')->onDelete('set null');
             $table->timestamps();
         });
     }

@@ -14,7 +14,7 @@
             <ul class="flex-align gap-4">
                 <li><a href="#" class="text-gray-200 fw-normal text-15 hover-text-main-600">Home</a></li>
                 <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
-                <li><span class="text-main-600 fw-normal text-15">Create Student Leave Request</span></li>
+                <li><span class="text-main-600 fw-normal text-15">Student Leave Request</span></li>
             </ul>
         </div>
         <!-- Breadcrumb End -->
@@ -127,6 +127,7 @@
                                 <th class="h6 text-gray-300">Actions</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @foreach ($leaveRequests as $leave)
                                 <tr>
@@ -143,14 +144,56 @@
                                     <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $leave->leave_from }}</span></td>
                                     <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $leave->leave_to }}</span></td>
                                     <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $leave->leave_reason }}</span>
+
                                     </td>
-                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $leave->status }}</span></td>
                                     <td>
+                                        @if ($leave->status == 'pending')
+                                            <span class="badge bg-warning text-dark">New</span>
+                                        @elseif($leave->status == 'approved')
+                                            <span class="badge bg-success">Approved</span>
+                                        @elseif($leave->status == 'declined')
+                                            <span class="badge bg-danger">Declined</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($leave->status == 'pending')
+                                            <!-- Approve Button -->
+                                            <form method="POST"
+                                                action="{{ route('student-leave.changeStatus', $leave->id) }}"
+                                                style="display:inline-block;">
+                                                @csrf
+                                                <input type="hidden" name="status" value="approved">
+                                                <button type="submit"
+                                                    class="bg-success-50 text-success-600 py-2 px-14 rounded-pill hover-bg-success-600 hover-text-white">
+                                                    Approve
+                                                </button>
+                                            </form>
+
+                                            <!-- Decline Button -->
+                                            <form method="POST"
+                                                action="{{ route('student-leave.changeStatus', $leave->id) }}"
+                                                style="display:inline-block;">
+                                                @csrf
+                                                <input type="hidden" name="status" value="declined">
+                                                <button type="submit"
+                                                    class="bg-danger-50 text-danger-600 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white">
+                                                    Decline
+                                                </button>
+                                            </form>
+                                        @endif
+
                                         <!-- Edit Button -->
                                         <button
                                             class="bg-main-50 text-main-600 py-2 px-14 rounded-pill hover-bg-main-600 hover-text-white"
                                             data-bs-toggle="modal" data-bs-target="#editLeaveModal{{ $leave->id }}">
                                             Edit
+                                        </button>
+
+                                        <!-- View Button -->
+                                        <button type="button"
+                                            class="bg-success-50 text-success-600 py-2 px-14 rounded-pill hover-bg-success-600 hover-text-white"
+                                            data-bs-toggle="modal" data-bs-target="#viewLeaveModal{{ $leave->id }}">
+                                            View
                                         </button>
 
                                         <!-- Delete Button -->
@@ -163,13 +206,15 @@
                                 </tr>
                             @endforeach
                         </tbody>
+
                     </table>
                 </div>
             </div>
         </div>
 
+
+        <!-- Edit Leave Modal -->
         @foreach ($leaveRequests as $leave)
-            <!-- Edit Leave Modal -->
             <div class="modal fade" id="editLeaveModal{{ $leave->id }}" tabindex="-1"
                 aria-labelledby="editLeaveModalLabel" aria-hidden="true">
                 <div class="modal-dialog">
@@ -263,8 +308,8 @@
             </div>
         @endforeach
 
+        <!-- Delete Leave Modal -->
         @foreach ($leaveRequests as $leave)
-            <!-- Delete Leave Modal -->
             <div class="modal fade" id="deleteLeaveModal{{ $leave->id }}" tabindex="-1"
                 aria-labelledby="deleteLeaveModalLabel" aria-hidden="true">
                 <div class="modal-dialog">
@@ -291,6 +336,97 @@
                 </div>
             </div>
         @endforeach
+
+        <!-- View Leave Modal -->
+        @foreach ($leaveRequests as $leave)
+            <div class="modal fade" id="viewLeaveModal{{ $leave->id }}" tabindex="-1"
+                aria-labelledby="viewLeaveModalLabel{{ $leave->id }}" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title text-white">Detail Information</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <table class="table" id="leaveDetailTable{{ $leave->id }}">
+                                <tr>
+                                    <th>Applicant Type</th>
+                                    <td>Student</td>
+                                    <th>Applicant</th>
+                                    <td>
+                                        {{ optional($leave->applicant)->name }}
+                                        [ Class: {{ optional($leave->class)->name }}, Section:
+                                        {{ optional($leave->section)->name }}, Roll No:
+                                        {{ optional($leave->applicant)->roll_no ?? 'N/A' }} ]
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Leave Type</th>
+                                    <td>{{ optional($leave->leaveType)->leave_type }}</td>
+                                    <th>Application Date</th>
+                                    <td>{{ $leave->created_at->format('M d, Y') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Leave From</th>
+                                    <td>{{ \Carbon\Carbon::parse($leave->leave_from)->format('M d, Y') }}</td>
+                                    <th>Leave To</th>
+                                    <td>{{ \Carbon\Carbon::parse($leave->leave_to)->format('M d, Y') }}</td>
+                                </tr>
+                                <tr></tr>
+                                <tr>
+                                    @php
+                                        $today = \Carbon\Carbon::today();
+                                        $leaveFrom = \Carbon\Carbon::parse($leave->leave_from);
+                                        $leaveTo = \Carbon\Carbon::parse($leave->leave_to);
+
+                                        // Total days requested for leave
+                                        $totalDays = $leaveFrom->diffInDays($leaveTo) + 1;
+
+                                        // Determine used days based on status and dates
+                                        if ($leave->status == 'approved' && $leaveTo->lessThan($today)) {
+                                            // Leave is approved and already finished
+                                            $usedDays = $totalDays;
+                                        } else {
+                                            // Ongoing or future leave, show stored leave_used or zero
+                                            $usedDays = $leave->leave_used ?? 0;
+                                        }
+                                    @endphp
+                                    <th>Total Leave</th>
+                                    <td>{{ $totalDays }} Day(s)</td>
+                                    <th>Applied Leave</th>
+                                    <td>{{ $leave->apply_leave ?? 'N/A' }} Day(s)</td>
+                                </tr>
+                                <tr>
+                                    <th>Leave Used</th>
+                                    <td>{{ $usedDays }} Day(s)</td>
+                                    <th>Leave Remaining</th>
+                                    <td>{{ $totalDays - $usedDays }} Day(s)</td>
+                                </tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td>
+                                        @if ($leave->status == 'new')
+                                            <span class="badge bg-warning text-dark">New</span>
+                                        @elseif($leave->status == 'approved')
+                                            <span class="badge bg-success">Approved</span>
+                                        @elseif($leave->status == 'declined')
+                                            <span class="badge bg-danger">Declined</span>
+                                        @endif
+                                    </td>
+                                    <th>Leave Reason</th>
+                                    <td>{{ $leave->leave_reason }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
     </div>
 
     <script>
@@ -326,4 +462,21 @@
             });
         });
     </script>
+
+    {{-- View Button CSS --}}
+    <style>
+        .modal-header {
+            background-color: #5f4b8b;
+            color: white;
+        }
+
+        .table th {
+            background-color: #f4f4f9;
+            font-weight: bold;
+        }
+
+        .table td {
+            font-size: 14px;
+        }
+    </style>
 @endsection

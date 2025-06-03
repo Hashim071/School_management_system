@@ -1,60 +1,31 @@
 <?php
 
-// namespace App\Http\Controllers\AdmitStudent\Subject;
 
-// use App\Models\Subject;
-// use App\Models\Teacher;
-// use App\Models\ManageClass;
-// use Illuminate\Http\Request;
-// use App\Http\Controllers\Controller;
+namespace App\Http\Controllers\AdmitStudent\Subject;
 
-// class StudentSubjectController extends Controller
-// {
-//     public function index()
-//     {
-//         $subjects = Subject::with(['manageClass', 'teacher.staff'])->paginate(10);
-//         $classes = ManageClass::all();
-//         $teachers = Teacher::with('staff')->get();
-//         return view('admitstudents.subjects.subject', compact('subjects', 'classes', 'teachers'));
-//     }
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Subject;
 
-//     public function store(Request $request)
-//     {
-//         $request->validate([
-//             'name' => 'required|string|max:255',
-//             'class_id' => 'required|exists:manage_classes,id',
-//             'teacher_id' => 'nullable|exists:teachers,id',
-//         ]);
+class StudentSubjectController extends Controller
+{
+    public function index()
+    {
+        $user = Auth::user();
 
-//         Subject::create($request->all());
+        // Assuming AdmitStudent model is linked to the user by email or user_id
+        $student = \App\Models\AdmitStudent::where('email', $user->email)->first();
 
-//         return redirect()->route('subjects.index')->with('success', 'Subject added successfully');
-//     }
+        if (!$student) {
+            abort(404, 'Student not found');
+        }
 
-//     public function update(Request $request, Subject $subject)
-//     {
-//         $request->validate([
-//             'name' => 'required|string|max:255',
-//             'class_id' => 'required|exists:manage_classes,id',
-//             'teacher_id' => 'nullable|exists:teachers,id',
-//         ]);
+        // Load subjects for student's class with related class and teacher (with staff)
+        $subjects = Subject::with(['manageClass', 'teacher.staff'])
+            ->where('class_id', $student->class_id) // assuming class_id is on AdmitStudent
+            ->get();
 
-//         $subject->update($request->all());
+        return view('admitstudents.subjects.subject', compact('subjects'));
+    }
+}
 
-//         return redirect()->route('subjects.index')->with('success', 'Subject updated successfully');
-//     }
-
-//     public function getSubjectsByClass($classId)
-//     {
-//         $subjects = Subject::where('class_id', $classId)->select('id', 'name')->get();
-
-//         return response()->json($subjects);
-//     }
-
-//     public function destroy(Subject $subject)
-//     {
-//         $subject->delete();
-
-//         return redirect()->route('subjects.index')->with('success', 'Subject deleted successfully');
-//     }
-// }

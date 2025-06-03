@@ -25,7 +25,7 @@
         </div>
         <!-- Breadcrumb End -->
 
-        <!-- Student Schedule Form -->
+        <!-- Select Student Schedule Form -->
         <div class="card mt-24">
             <div class="card-body">
                 <h4 class="mb-4">Assign Student Schedule</h4>
@@ -55,6 +55,28 @@
                                 @endforeach
                             </select>
                         </div>
+
+                        <div class="col-md-6">
+                            <label for="student_id" class="form-label">Select Student</label>
+                            <select name="student_id" id="student_id" class="form-select" required>
+                                <option value="" disabled selected>Select Student</option>
+                                @foreach ($students as $student)
+                                    <option value="{{ $student->id }}">{{ $student->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <label for="schedule_id" class="form-label">Select Schedule</label>
+                            <select name="schedule_id" id="schedule_id" class="form-select" required>
+                                <option value="" disabled selected>Select Schedule</option>
+                                <!-- Options will be loaded dynamically based on selected class -->
+                            </select>
+                        </div>
+
+
+
                     </div>
 
                     <div class="modal-footer">
@@ -77,6 +99,7 @@
                                 <th class="h6 text-gray-300">Teacher Name</th>
                                 <th class="h6 text-gray-300">Subject</th>
                                 <th class="h6 text-gray-300">Class</th>
+                                <th class="h6 text-gray-300">Room No</th>
                                 <th class="h6 text-gray-300">Section</th>
                                 <th class="h6 text-gray-300">Timings</th>
                                 <th class="h6 text-gray-300">Actions</th>
@@ -87,7 +110,7 @@
                                 <tr>
                                     <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->id }}</span></td>
                                     <td><span
-                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->schedule->teacher->name ?? 'N/A' }}</span>
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->schedule->teacher->staff->name ?? 'N/A' }}</span>
                                     </td>
                                     <!-- Display teacher's name -->
                                     <td><span
@@ -95,6 +118,10 @@
                                     </td>
                                     <td><span
                                             class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageClass->name }}</span>
+                                    </td>
+
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageClass->numeric_name }}</span>
                                     </td>
                                     <td><span
                                             class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageSection->name }}</span>
@@ -121,11 +148,11 @@
                                         <button type="button"
                                             class="bg-success-50 text-gray-300 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white"
                                             data-bs-toggle="modal" data-bs-target="#viewScheduleModal"
-                                            onclick="fetchScheduleDetails">
+                                            onclick="fetchStudentScheduleDetails({{ $schedule->student_id }})">
                                             View
                                         </button>
-                                    </td>
 
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -144,7 +171,7 @@
                 <form id="editScheduleForm">
                     @csrf
                     <div class="modal-header">
-                        <h5 class="modal-title" id="editScheduleModalLabel">Edit Schedule</h5>
+                        <h5 class="modal-title text-white" id="editScheduleModalLabel">Edit Schedule</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -185,7 +212,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteScheduleModalLabel">Delete Schedule</h5>
+                    <h5 class="modal-title text-white" id="deleteScheduleModalLabel">Delete Schedule</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -203,175 +230,257 @@
         </div>
     </div>
 
-    <!-- View Schedule Modal for Student Schedule -->
+    <!-- View Schedule Modal Student -->
     <div class="modal fade" id="viewScheduleModal" tabindex="-1" aria-labelledby="viewScheduleModalLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
+
                 <div class="modal-header">
-                    <h5 class="modal-title" id="viewScheduleModalLabel">View Student Schedule</h5>
+                    <h5 class="modal-title text-white" id="viewScheduleModalLabel">View Student Schedule</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <!-- Filter Options: Class and Teacher -->
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="viewClassSelect" class="form-label">Select Class (Optional)</label>
-                            <select class="form-select" id="viewClassSelect" onchange="fetchStudentSchedule()">
-                                <option value="">All Classes</option>
-                                @foreach ($classes as $class)
-                                    <option value="{{ $class->id }}">{{ $class->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="viewTeacherSelect" class="form-label">Select Teacher</label>
-                            <select class="form-select" id="viewTeacherSelect" onchange="fetchStudentSchedule()">
-                                <option value="" selected disabled>Select Teacher</option>
-                                @foreach ($teachers as $teacher)
-                                    <option value="{{ $teacher->id }}">{{ $teacher->staff->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
 
-                    <!-- Schedule Table -->
+                <div class="modal-body">
+                    <table class="table mb-4">
+                        <tr>
+                            <th>Student Name</th>
+                            <td colspan="3" id="viewStudentName">Loading...</td>
+                        </tr>
+                        <tr>
+                            <th>Class</th>
+                            <td colspan="3" id="viewStudentClass">Loading...</td>
+                        </tr>
+                    </table>
+
                     <div class="table-responsive">
                         <table class="table table-bordered" id="scheduleTable">
                             <thead>
                                 <tr>
-                                    <th>Student Name</th>
+                                    <th>Teacher</th>
                                     <th>Class</th>
                                     <th>Subject</th>
+                                    <th>Room No</th>
                                     <th>Timings</th>
                                     <th>Day</th>
                                 </tr>
                             </thead>
                             <tbody id="scheduleTableBody">
                                 <tr>
-                                    <td colspan="5" class="text-center">Please select a teacher to view the schedule.
-                                    </td>
+                                    <td colspan="5" class="text-center">Loading schedule...</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
+
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-success" onclick="printSchedule()">Print</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                 </div>
+
             </div>
         </div>
     </div>
 
+    <script>
+        function fetchStudentScheduleDetails(studentId) {
+            if (!studentId) return;
+
+            const tbody = document.getElementById('scheduleTableBody');
+            const studentNameEl = document.getElementById('viewStudentName');
+            const studentClassEl = document.getElementById('viewStudentClass');
+
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
+            studentNameEl.textContent = 'Loading...';
+            studentClassEl.textContent = 'Loading...';
+
+            fetch(`/student-schedules/${studentId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status} - ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.length === 0) {
+                        tbody.innerHTML =
+                            `<tr><td colspan="5" class="text-center">No schedules found for this student.</td></tr>`;
+                        studentNameEl.textContent = 'N/A';
+                        studentClassEl.textContent = 'N/A';
+                        return;
+                    }
+
+                    // Set student name and class from the first schedule record
+                    studentNameEl.textContent = data[0].student_name || 'N/A';
+                    studentClassEl.textContent = data[0].class_name || 'N/A';
+
+                    let rows = '';
+                    data.forEach(schedule => {
+                        rows += `
+                    <tr>
+                        <td>${schedule.teacher_name}</td>
+                        <td>${schedule.class_name}</td>
+                        <td>${schedule.subject_name}</td>
+                        <td>${schedule.room_no}</td>
+                        <td>${schedule.timings}</td>
+                        <td>${schedule.day}</td>
+                    </tr>`;
+                    });
+                    tbody.innerHTML = rows;
+                })
+                .catch(error => {
+                    tbody.innerHTML =
+                        `<tr><td colspan="5" class="text-center text-danger">Error loading schedules: ${error.message}</td></tr>`;
+                    studentNameEl.textContent = 'Error';
+                    studentClassEl.textContent = 'Error';
+                    console.error('Error fetching student schedules:', error);
+                });
+        }
+    </script>
 
     <script>
         $(document).ready(function() {
-            // Trigger the AJAX request when the class or section changes
-            $('#class_id, #section_id').change(function() {
-                var classId = $('#class_id').val();
-                var sectionId = $('#section_id').val();
+            $('#class_id').on('change', function() {
+                let classId = $(this).val();
 
-                // Only make the AJAX request if both class and section are selected
-                if (classId && sectionId) {
+                if (classId) {
                     $.ajax({
-                        url: '/fetch-schedules/' + classId + '/' +
-                            sectionId, // Correct the URL here
-                        method: 'GET',
-                        success: function(response) {
-                            // Update the table with the filtered schedules
-                            $('#scheduleTable tbody').html(response.html);
+                        url: '/get-sections-by-class/' + classId,
+                        type: 'GET',
+                        success: function(data) {
+                            $('#section_id').empty().append(
+                                '<option value="">Select Section</option>');
+                            data.forEach(function(section) {
+                                $('#section_id').append(
+                                    `<option value="${section.id}">${section.name}</option>`
+                                );
+                            });
+                            // Also clear/reset students dropdown when class changes
+                            $('#student_id').empty().append(
+                                '<option value="">Select Student</option>');
+                        },
+                        error: function() {
+                            alert('Error fetching sections');
                         }
                     });
+
+                    // Also fetch subjects for the selected class and update schedule dropdown
+                    $.ajax({
+                        url: '/get-subjects-by-class/' + classId,
+                        type: 'GET',
+                        success: function(subjects) {
+                            $('#schedule_id').empty().append(
+                                '<option value="">Select Schedule</option>');
+                            subjects.forEach(function(subject) {
+                                $('#schedule_id').append(
+                                    `<option value="${subject.id}">${subject.name}</option>`
+                                );
+                            });
+                        },
+                        error: function() {
+                            alert('Error fetching subjects');
+                        }
+                    });
+
+                } else {
+                    $('#section_id').empty().append('<option value="">Select Section</option>');
+                    $('#student_id').empty().append('<option value="">Select Student</option>');
+                    $('#schedule_id').empty().append('<option value="">Select Schedule</option>');
+                }
+            });
+
+        });
+    </script>
+
+    <script>
+        $(document).ready(function() {
+            $('#section_id').on('change', function() {
+                let classId = $('#class_id').val();
+                let sectionId = $(this).val();
+
+                if (classId && sectionId) {
+                    $.ajax({
+                        url: `/get-students-by-class-section/${classId}/${sectionId}`,
+                        type: 'GET',
+                        success: function(students) {
+                            $('#student_id').empty().append(
+                                '<option value="">Select Student</option>');
+                            students.forEach(function(student) {
+                                $('#student_id').append(
+                                    `<option value="${student.id}">${student.name}</option>`
+                                );
+                            });
+                        },
+                        error: function() {
+                            alert('Error fetching students');
+                        }
+                    });
+                } else {
+                    $('#student_id').empty().append('<option value="">Select Student</option>');
+                }
+            });
+
+        });
+    </script>
+
+    <script>
+        success: function(schedules) {
+            $('#schedule_id').empty().append('<option value="">Select Schedule</option>');
+            schedules.forEach(function(schedule) {
+                $('#schedule_id').append(`<option value="${schedule.id}">${schedule.display}</option>`);
+            });
+        },
+    </script>
+
+    <script>
+        $(document).ready(function() {
+            $('#class_id').on('change', function() {
+                let classId = $(this).val();
+
+                if (classId) {
+                    // Fetch schedules for selected class via AJAX
+                    $.ajax({
+                        url: '/get-schedules-by-class/' + classId,
+                        type: 'GET',
+                        success: function(response) {
+                            $('#schedule_id').empty().append(
+                                '<option value="" disabled selected>Select Schedule</option>'
+                            );
+
+                            response.forEach(function(schedule) {
+                                $('#schedule_id').append(
+                                    `<option value="${schedule.id}">${schedule.display}</option>`
+                                );
+                            });
+                        },
+                        error: function() {
+                            alert('Failed to load schedules.');
+                        }
+                    });
+                } else {
+                    $('#schedule_id').empty().append(
+                        '<option value="" disabled selected>Select Schedule</option>');
                 }
             });
         });
     </script>
 
-    <script>
-        function fetchStudentSchedule() {
-            // Get selected values
-            var classId = document.getElementById('viewClassSelect').value;
-            var teacherId = document.getElementById('viewTeacherSelect').value;
-
-            // Check if class and teacher are selected
-            if (classId && teacherId) {
-                $.ajax({
-                    url: '/fetch-student-schedule', // Your route to get student schedules
-                    method: 'GET',
-                    data: {
-                        class_id: classId,
-                        teacher_id: teacherId,
-                    },
-                    success: function(response) {
-                        // If schedules are found, populate the table
-                        if (response.schedules.length > 0) {
-                            var html = '';
-                            response.schedules.forEach(function(schedule) {
-                                html += '<tr>';
-                                html += '<td>' + schedule.student.name + '</td>';
-                                html += '<td>' + schedule.manageClass.name + '</td>';
-                                html += '<td>' + schedule.schedule.subject.name + '</td>';
-                                html += '<td>' + schedule.schedule.timings + '</td>';
-                                html += '<td>' + schedule.schedule.day + '</td>';
-                                html += '</tr>';
-                            });
-                            $('#scheduleTableBody').html(html);
-                        } else {
-                            $('#scheduleTableBody').html(
-                                '<tr><td colspan="5" class="text-center">No schedules found.</td></tr>');
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        console.error('Error fetching data: ', error);
-                        $('#scheduleTableBody').html(
-                            '<tr><td colspan="5" class="text-center">Error fetching schedules.</td></tr>');
-                    }
-                });
-            }
-        }
-    </script>
-
-    <script>
-        function printSchedule() {
-            var content = document.getElementById('scheduleTable').outerHTML;
-            var printWindow = window.open('', '', 'height=600,width=800');
-            printWindow.document.write('<html><head><title>Student Schedule</title></head><body>');
-            printWindow.document.write(content);
-            printWindow.document.write('</body></html>');
-            printWindow.document.close();
-            printWindow.print();
-        }
-    </script>
-@endsection
-
-@section('scripts')
-    <script>
-        function editSchedule(id) {
-            // Ajax call to fetch schedule details and populate modal fields
-            $.ajax({
-                url: '/class/student-schedules/' + id + '/edit',
-                method: 'GET',
-                success: function(response) {
-                    $('#editClass').val(response.schedule.class_id);
-                    $('#editSection').val(response.schedule.section_id);
-                    $('#editTimings').val(response.schedule.schedule.timings);
-                }
-            });
+    {{-- View Modal CSS --}}
+    <style>
+        .modal-header {
+            background-color: #5f4b8b;
+            color: white;
         }
 
-        function deleteSchedule(id) {
-            $('#deleteScheduleForm').attr('action', '/class/student-schedules/' + id);
+        .table th {
+            background-color: #f4f4f9;
+            font-weight: bold;
         }
 
-        function viewSchedule(id) {
-            $.ajax({
-                url: '/class/student-schedules/' + id + '/view',
-                method: 'GET',
-                success: function(response) {
-                    $('#viewScheduleDetails').html(response.schedule.details);
-                }
-            });
+        .table td {
+            font-size: 14px;
         }
-    </script>
+    </style>
 @endsection

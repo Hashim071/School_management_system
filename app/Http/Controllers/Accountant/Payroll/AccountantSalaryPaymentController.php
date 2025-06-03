@@ -12,30 +12,30 @@ class AccountantSalaryPaymentController extends Controller
 {
     // Show the salary payment form
     public function index(Request $request)
-{
-    $staff = Staff::all();  // Default fetch for all staff
+    {
+        $staff = Staff::all();  // Default fetch for all staff
 
-    // If a staff type is selected, filter staff based on that type
-    if ($request->ajax()) {
-        if ($request->has('type') && in_array($request->type, ['teacher', 'accountant'])) {
-            $staff = Staff::where('staff_type', $request->type)->get();
+        // If a staff type is selected, filter staff based on that type
+        if ($request->ajax()) {
+            if ($request->has('type') && in_array($request->type, ['teacher', 'accountant'])) {
+                $staff = Staff::where('staff_type', $request->type)->get();
+            }
+
+            return response()->json(['staff' => $staff]);
         }
 
-        return response()->json(['staff' => $staff]);
+        // If a staff member is selected, get their salary grade details
+        $salaryDetails = null;
+        if ($request->has('staff_id')) {
+            $staffId = $request->staff_id;
+            $salaryDetails = SalaryGrade::where('staff_id', $staffId)->first();  // Get salary details for the selected staff
+        }
+
+        // Get the salary payment history
+        $salaryHistory = SalaryPayment::where('staff_id', $request->staff_id)->get();
+
+        return view('accountants.payroll.salary_payment', compact('staff', 'salaryDetails', 'salaryHistory'));
     }
-
-    // If a staff member is selected, get their salary grade details
-    $salaryDetails = null;
-    if ($request->has('staff_id')) {
-        $staffId = $request->staff_id;
-        $salaryDetails = SalaryGrade::where('staff_id', $staffId)->first();  // Get salary details for the selected staff
-    }
-
-    // Get the salary payment history
-    $salaryHistory = SalaryPayment::where('staff_id', $request->staff_id)->get();
-
-    return view('accountants.payroll.salary_payment', compact('staff', 'salaryDetails', 'salaryHistory'));
-}
 
     // Store the salary payment data
     public function store(Request $request)
@@ -65,10 +65,9 @@ class AccountantSalaryPaymentController extends Controller
     }
 
     public function getStaffByType($type)
-{
-    $staff = Staff::where('staff_type', $type)->get(); // Fetch staff based on type
+    {
+        $staff = Staff::where('staff_type', $type)->get(); // Fetch staff based on type
 
-    return response()->json($staff);
-}
-
+        return response()->json($staff);
+    }
 }

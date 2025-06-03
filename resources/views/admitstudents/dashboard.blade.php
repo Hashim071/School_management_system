@@ -14,7 +14,7 @@
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="mb-2">155+</h4>
-                                <span class="text-gray-600">Total ssStaff</span>
+                                <span class="text-gray-600">Studentsf</span>
                                 <div class="flex-between gap-8 mt-16">
                                     <span
                                         class="flex-shrink-0 w-48 h-48 flex-center rounded-circle bg-main-600 text-white text-2xl"><i

@@ -4,40 +4,37 @@ namespace App\Http\Controllers\DailyAttendance;
 
 use App\Models\Staff;
 use Illuminate\Http\Request;
-use App\Models\TeacherAttendance;
+use App\Models\StaffAttendance;
 use App\Http\Controllers\Controller;
 
-class TeacherAttendanceController extends Controller
+class StaffAttendanceController extends Controller
 {
     public function index()
     {
         // Return the view with staff type selection and date input
-        return view('dailyattendance.teacher_attendance');
+        return view('dailyattendance.staff_attendance');
     }
 
     public function search(Request $request)
     {
         $request->validate([
-            'staff_type' => 'required|in:teacher,accountant', // Ensure valid staff_type
+            'staff_type' => 'required|in:teacher,accountant',
             'date' => 'required|date',
         ]);
 
         $date = $request->date;
-        $staffType = $request->staff_type; // Teacher or Accountant
+        $staffType = $request->staff_type;
 
-        // Fetch staff members based on the selected staff type (teacher or accountant)
-        $staff = Staff::where('staff_type', $staffType)->get();  // Filter by staff type
+        $staff = Staff::where('staff_type', $staffType)->get();
 
-        // Fetch attendance for the selected staff and date (past or future)
-        $attendance = TeacherAttendance::whereIn('staff_id', $staff->pluck('id'))
+        $attendance = StaffAttendance::whereIn('staff_id', $staff->pluck('id'))
             ->where('date', $date)
             ->get();
 
-        // Fetch the attendance status for the selected staff
         $attendanceStatus = $attendance->pluck('status', 'staff_id');
 
         // Return the data to the view
-        return view('dailyattendance.teacher_attendance', compact('attendance', 'staff', 'attendanceStatus', 'staffType', 'date'));
+        return view('dailyattendance.staff_attendance', compact('attendance', 'staff', 'attendanceStatus', 'staffType', 'date'));
     }
 
     public function store(Request $request)
@@ -52,7 +49,7 @@ class TeacherAttendanceController extends Controller
 
         // Update or create attendance records
         foreach ($request->attendance as $att) {
-            TeacherAttendance::updateOrCreate(
+            StaffAttendance::updateOrCreate(
                 [
                     'staff_id' => $att['staff_id'],
                     'date' => $request->date,
@@ -64,9 +61,30 @@ class TeacherAttendanceController extends Controller
         }
 
         // After saving, redirect with a success message
-        return redirect()->route('teacher_attendance.search', [
+        return redirect()->route('staff_attendance.search', [
             'date' => $request->date,
             'staff_type' => $request->staff_type,
         ])->with('success', 'Attendance updated successfully.');
     }
+
+    public function allAttendance(Request $request)
+    {
+        $staffType = $request->input('staff_type', null);
+        $staffTypes = ['teacher', 'accountant'];
+
+        $query = StaffAttendance::with(['staff']);
+
+        if ($staffType && in_array($staffType, $staffTypes)) {
+            $staffIds = Staff::where('staff_type', $staffType)->pluck('id');
+            $query->whereIn('staff_id', $staffIds);
+        }
+
+        $allAttendanceRecords = $query->orderBy('date', 'desc')->paginate(30);
+
+        // For filtering dropdown
+        return view('dailyattendance.staff_attendance', compact('allAttendanceRecords', 'staffType'));
+    }
+
+
+
 }

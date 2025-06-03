@@ -5,7 +5,6 @@ namespace App\Http\Controllers\ManageLeave;
 use App\Models\Staff;
 use App\Models\LeaveType;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Models\TeacherLeaveApplication;
 
@@ -14,11 +13,10 @@ class TeacherLeaveApplicationController extends Controller
     public function index()
     {
         $leaveRequests = TeacherLeaveApplication::with(['staff', 'leaveType'])->get();
-        $leaveTypes = LeaveType::all(); // Fetch all leave types
+        $leaveTypes = LeaveType::all();
 
-        return view('manageleave.teacher_leave', compact('leaveRequests', 'leaveTypes')); // Pass 'leaveTypes' to the view
+        return view('manageleave.teacher_leave', compact('leaveRequests', 'leaveTypes'));
     }
-
 
     public function fetchStaffByType($type)
     {
@@ -47,21 +45,17 @@ class TeacherLeaveApplicationController extends Controller
             'leave_reason' => 'required|string',
         ]);
 
-        // Get the staff ID based on the selected applicant
-        $staffId = $request->applicant_id; // The ID of the selected applicant
-
-        // Create the leave request with the staff_id
         TeacherLeaveApplication::create([
-            'staff_id' => $staffId, // Make sure to pass the staff ID here
+            'staff_id' => $request->applicant_id,
             'leave_type_id' => $request->leave_type_id,
             'leave_from' => $request->leave_from,
             'leave_to' => $request->leave_to,
             'leave_reason' => $request->leave_reason,
+            'status' => 'new',  // default status as 'pending' (New)
         ]);
 
         return redirect()->route('teacher-leave.index')->with('success', 'Leave Request Submitted Successfully.');
     }
-
 
     public function update(Request $request, $id)
     {
@@ -79,6 +73,20 @@ class TeacherLeaveApplicationController extends Controller
 
         return redirect()->route('teacher-leave.index')->with('success', 'Leave Request Updated Successfully.');
     }
+
+    public function changeStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:approved,declined',
+        ]);
+
+        $leaveRequest = TeacherLeaveApplication::findOrFail($id);
+        $leaveRequest->status = $request->status;
+        $leaveRequest->save();
+
+        return redirect()->route('teacher-leave.index')->with('success', 'Leave request status updated successfully.');
+    }
+
 
     public function destroy($id)
     {

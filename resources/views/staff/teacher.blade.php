@@ -25,6 +25,7 @@
                 <table id="teacherTable" class="table table-striped">
                     <thead>
                         <tr>
+                            <th class="h6 text-gray-300">ID</th>
                             <th class="h6 text-gray-300">Name</th>
                             <th class="h6 text-gray-300">Image</th>
                             <th class="h6 text-gray-300">Birthday</th>
@@ -40,6 +41,7 @@
                     <tbody>
                         @foreach ($teachers as $teacher)
                             <tr>
+                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $teacher->staff->id }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $teacher->staff->name }}</span></td>
                                 <td>
                                     @if ($teacher->staff->image)

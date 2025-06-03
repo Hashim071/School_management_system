@@ -14,7 +14,6 @@ class CreateFeeCollectionsTable extends Migration
             $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
             $table->foreignId('student_id')->constrained('admit_students')->onDelete('cascade');
             $table->foreignId('discount_id')->nullable()->constrained('discounts')->nullOnDelete();
-            // Other fields
             $table->json('fee_type');
             $table->decimal('fee_amount', 10, 2);
             $table->string('month');

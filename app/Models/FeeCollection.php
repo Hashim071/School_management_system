@@ -18,6 +18,7 @@ class FeeCollection extends Model
         'month',
         'discount',
         'status',
+        'discount_id',
     ];
 
     protected $casts = [

@@ -4,32 +4,33 @@ namespace App\Http\Controllers\Payroll;
 
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
-use App\Models\SalaryGrade;  // <-- Import SalaryGrade model
+use App\Models\SalaryGrade;
 use App\Models\SalaryPayment;
 use Illuminate\Http\Request;
 
 class SalaryPaymentController extends Controller
 {
-    // Show the salary payment form
+    // Show salary payment form and salary history
     public function index(Request $request)
     {
-        // Fetch all staff members
         $staff = Staff::all();
-
-        // If a staff member is selected, get their salary grade details
         $salaryDetails = null;
+        $salaryHistory = collect();
+
         if ($request->has('staff_id')) {
             $staffId = $request->staff_id;
-            $salaryDetails = SalaryGrade::where('staff_id', $staffId)->first();  // Get salary details for the selected staff
-        }
+            $salaryDetails = SalaryGrade::where('staff_id', $staffId)->first();
 
-        // Get the salary payment history
-        $salaryHistory = SalaryPayment::where('staff_id', $request->staff_id)->get();
+            $salaryHistory = SalaryPayment::where('staff_id', $staffId)
+                ->orderBy('created_at', 'desc')
+                ->get();
+        }
 
         return view('payroll.salary_payment', compact('staff', 'salaryDetails', 'salaryHistory'));
     }
 
-    // Store the salary payment data
+
+    // Store salary payment
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -41,8 +42,13 @@ class SalaryPaymentController extends Controller
             'gross_salary' => 'required|numeric',
             'net_salary' => 'required|numeric',
         ]);
+        $existingPayment = SalaryPayment::where('staff_id', $request->staff_id)
+            ->where('month', $request->month)
+            ->first();
 
-        // Store the salary payment details
+        if ($existingPayment) {
+            return redirect()->back()->withErrors(['duplicate' => 'Salary for this month has already been paid to the selected staff.']);
+        }
         SalaryPayment::create([
             'staff_id' => $request->staff_id,
             'month' => $request->month,
@@ -53,6 +59,9 @@ class SalaryPaymentController extends Controller
             'net_salary' => $request->net_salary,
         ]);
 
-        return redirect()->route('payroll.salary_payment.index', ['staff_id' => $request->staff_id])->with('success', 'Salary Payment Saved');
+        // Redirect with staff_id as query param so index() knows which staff history to load
+        return redirect()->route('payroll.salary_payment.index', ['staff_id' => $request->staff_id])
+        ->with('success', 'Salary Payment Saved');
     }
+
 }

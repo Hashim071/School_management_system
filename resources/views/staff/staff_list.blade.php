@@ -54,12 +54,21 @@
                                 </td>
 
                                 @if ($staffMember->staff_type == 'teacher')
-                                    <td><span
-                                            class="h6 mb-0 fw-medium text-gray-300">{{ $staffMember->teacher->subject_specialization }}</span>
+                                    <td>
+                                        <span class="h6 mb-0 fw-medium text-gray-300">
+                                            @if ($staffMember->teacher)
+                                                {{ $staffMember->teacher->subject_specialization }}
+                                            @else
+                                                N/A
+                                            @endif
+                                        </span>
                                     </td>
-                                    <td><span
-                                            class="h6 mb-0 fw-medium text-gray-300">{{ $staffMember->teacher->experience_years }}
-                                            years</span></td>
+
+                                    <td>
+                                        <span class="h6 mb-0 fw-medium text-gray-300">
+                                            {{ optional($staffMember->teacher)->experience_years ? $staffMember->teacher->experience_years . ' years' : 'N/A' }}
+                                        </span>
+                                    </td>
                                 @elseif ($staffMember->staff_type == 'accountant')
                                     <td><span
                                             class="h6 mb-0 fw-medium text-gray-300">{{ $staffMember->accountant->specialization }}</span>

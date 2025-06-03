@@ -11,15 +11,21 @@ use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $schedules = Schedule::with('teacher', 'manageClass', 'subject')->paginate(10);
-        $teachers = Teacher::with('staff')->get();  // Load teachers along with their staff information
+        $teachers = Teacher::with('staff')->get();
         $classes = ManageClass::all();
         $subjects = Subject::all();
 
-        return view('class.schedule', compact('schedules', 'teachers', 'classes', 'subjects'));
+        $selectedTeacher = null;
+        if ($request->has('teacher_id')) {
+            $selectedTeacher = \App\Models\Staff::with('teacher')->find($request->teacher_id);
+        }
+
+        return view('class.schedule', compact('schedules', 'teachers', 'classes', 'subjects', 'selectedTeacher'));
     }
+
 
     public function store(Request $request)
     {

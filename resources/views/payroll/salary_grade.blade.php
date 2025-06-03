@@ -97,7 +97,8 @@
                             @csrf
                             @method('PUT')
                             <div class="modal-header">
-                                <h5 class="modal-title" id="editSalaryGradeModalLabel{{ $grade->id }}">Edit Salary Grade
+                                <h5 class="modal-title text-white" id="editSalaryGradeModalLabel{{ $grade->id }}">Edit
+                                    Salary Grade
                                 </h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Close"></button>
@@ -107,7 +108,8 @@
                                 <!-- Staff Type Dropdown -->
                                 <div class="col-md-6 mb-3">
                                     <label for="edit_staff_type_{{ $grade->id }}" class="form-label">Staff Type</label>
-                                    <select class="form-select staff-type-select" name="staff_type" data-target="{{ $grade->id }}" required>
+                                    <select class="form-select staff-type-select" name="staff_type"
+                                        data-target="{{ $grade->id }}" required>
 
                                         <option value="">Select Type</option>
                                         <option value="teacher" {{ $grade->staff->type === 'teacher' ? 'selected' : '' }}>
@@ -189,7 +191,8 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="deleteSalaryGradeModalLabel{{ $grade->id }}">Delete Salary
+                            <h5 class="modal-title text-white" id="deleteSalaryGradeModalLabel{{ $grade->id }}">Delete
+                                Salary
                                 Grade</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"
                                 aria-label="Close"></button>
@@ -285,7 +288,7 @@
                     <form action="{{ route('payroll.salary_grade.store') }}" method="POST">
                         @csrf
                         <div class="modal-header">
-                            <h5 class="modal-title" id="addSalaryGradeModalLabel">Add Salary Grade</h5>
+                            <h5 class="modal-title text-white" id="addSalaryGradeModalLabel">Add Salary Grade</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"
                                 aria-label="Close"></button>
                         </div>

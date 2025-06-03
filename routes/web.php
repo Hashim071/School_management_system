@@ -40,6 +40,7 @@ use App\Http\Controllers\Teacher\Class\TeacherScheduleController;
 use App\Http\Controllers\Teacher\Exams\TeacherExamListController;
 use App\Http\Controllers\Accountant\AccountantDashboardController;
 use App\Http\Controllers\Teacher\Subject\TeacherSubjectController;
+use App\Http\Controllers\DailyAttendance\StaffAttendanceController;
 use App\Http\Controllers\Teacher\Class\TeacherManageClassController;
 use App\Http\Controllers\DailyAttendance\StudentAttendanceController;
 use App\Http\Controllers\DailyAttendance\TeacherAttendanceController;
@@ -61,6 +62,7 @@ use App\Http\Controllers\AdmitStudent\StudentExams\StudentMarkSheetController;
 use App\Http\Controllers\Accountant\Accounts\AccountantFeeCollectionController;
 use App\Http\Controllers\AdmitStudent\StudentExams\StudentExamScheduleController;
 use App\Http\Controllers\Teacher\DailyAttendance\TeacherStudentAttendanceController;
+use App\Http\Controllers\AdmitStudent\StudentSchedule\AdmitStudentScheduleController;
 
 
 
@@ -140,13 +142,16 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/student-attendance', [StudentAttendanceController::class, 'index'])->name('student_attendance.index');
     Route::get('/student-attendance/search', [StudentAttendanceController::class, 'search'])->name('student_attendance.search');
     Route::post('/student-attendance/store', [StudentAttendanceController::class, 'store'])->name('student_attendance.store');
+    Route::get('/student_attendance/all', [StudentAttendanceController::class, 'allAttendance'])->name('student_attendance.all');
 
 
 
     // Admin Routes        Teacher Attendance Routes
-    Route::get('/teacher-attendance', [TeacherAttendanceController::class, 'index'])->name('teacher_attendance.index');
-    Route::get('/teacher-attendance/search', [TeacherAttendanceController::class, 'search'])->name('teacher_attendance.search');
-    Route::post('/teacher-attendance/store', [TeacherAttendanceController::class, 'store'])->name('teacher_attendance.store');
+    Route::get('/staff-attendance', [StaffAttendanceController::class, 'index'])->name('staff_attendance.index');
+    Route::get('/staff-attendance/search', [StaffAttendanceController::class, 'search'])->name('staff_attendance.search');
+    Route::post('/staff-attendance/store', [StaffAttendanceController::class, 'store'])->name('staff_attendance.store');
+    Route::get('/staff-attendance/all', [StaffAttendanceController::class, 'allAttendance'])->name('staff_attendance.all');
+
 
 
 
@@ -201,10 +206,10 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::post('/student-schedules', [StudentScheduleController::class, 'store'])->name('student_schedule.store');
     Route::get('/fetch-schedules/{classId}/{sectionId}', [StudentScheduleController::class, 'fetchSchedules'])->name('student_schedule.fetchSchedules');
     Route::get('/fetch-student-schedule/{studentId}', [StudentScheduleController::class, 'fetchStudentSchedule'])->name('student_schedule.fetchStudentSchedule');
-    Route::get('/fetch-schedules/{classId}/{sectionId}', [StudentScheduleController::class, 'fetchSchedules'])->name('student_schedule.fetchSchedules');
-
-
-
+    Route::get('/get-subjects-by-class/{classId}', [StudentScheduleController::class, 'getSubjectsByClass']);
+    Route::get('/get-students-by-class-section/{classId}/{sectionId}', [StudentScheduleController::class, 'getStudentsByClassSection']);
+    Route::get('/get-schedules-by-class/{classId}', [StudentScheduleController::class, 'getSchedulesByClass']);
+    Route::get('/student-schedules/{studentId}', [StudentScheduleController::class, 'getSchedules']);
 
 
 
@@ -233,25 +238,25 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
 
 
     // Admin Routes     Fee Collection Routes
-    Route::get('/fee-collection', [FeeCollectionController::class, 'create'])->name('fee_collection.create');
-    Route::post('/fee-collection', [FeeCollectionController::class, 'store'])->name('fee_collection.store');
-    Route::get('/get-students-by-class/{class_id}', [FeeCollectionController::class, 'getStudentsByClass'])->name('students.byClass');
+    Route::get('/admin/fee-collection', [FeeCollectionController::class, 'index'])->name('fee_collection.index');
+    Route::post('/admin/fee-collection', [FeeCollectionController::class, 'store'])->name('fee_collection.store');
+    Route::get('/admin/get-students-by-class/{class_id}', [FeeCollectionController::class, 'getStudentsByClass'])->name('students.byClass');
 
 
 
     // Admin Routes      Fee Type Routes
-    Route::get('/fee-types', [FeetypeController::class, 'index'])->name('fee_types.index');
-    Route::post('/fee-types', [FeetypeController::class, 'store'])->name('fee_types.store');
-    Route::put('/fee_types/{id}', [FeetypeController::class, 'update'])->name('fee_types.update');
-    Route::delete('/fee-types/{id}', [FeetypeController::class, 'destroy'])->name('fee_types.destroy');
+    Route::get('/admin/fee-types', [FeetypeController::class, 'index'])->name('fee_types.index');
+    Route::post('/admin/fee-types', [FeetypeController::class, 'store'])->name('fee_types.store');
+    Route::put('/admin/fee_types/{id}', [FeetypeController::class, 'update'])->name('fee_types.update');
+    Route::delete('/admin/fee-types/{id}', [FeetypeController::class, 'destroy'])->name('fee_types.destroy');
 
 
 
     // Admin Routes         Discount Routes
-    Route::get('/discounts', [DiscountController::class, 'index'])->name('discounts.index');
-    Route::post('/discounts', [DiscountController::class, 'store'])->name('discounts.store');
-    Route::put('/discounts/{discount}', [DiscountController::class, 'update'])->name('discounts.update');
-    Route::delete('/discounts/{discount}', [DiscountController::class, 'destroy'])->name('discounts.destroy');
+    Route::get('/admin/discounts', [DiscountController::class, 'index'])->name('discounts.index');
+    Route::post('/admin/discounts', [DiscountController::class, 'store'])->name('discounts.store');
+    Route::put('/admin/discounts/{discount}', [DiscountController::class, 'update'])->name('discounts.update');
+    Route::delete('/admin/discounts/{discount}', [DiscountController::class, 'destroy'])->name('discounts.destroy');
 
 
     // Admin Routes      Salary Grade Routes
@@ -292,7 +297,6 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
 
 
     // Admin Routes     LeaveApplication
-
     Route::get('student_leave', [StudentLeaveApplicationController::class, 'index'])->name('student_leave.index');
     Route::post('student_leave', [StudentLeaveApplicationController::class, 'store'])->name('student_leave.store');
     Route::get('student_leave/{id}/edit', [StudentLeaveApplicationController::class, 'edit'])->name('student_leave.edit');
@@ -307,6 +311,17 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
 
     // Fetch student leave types (excluding teacher and accountant types)
     Route::get('fetch/student-leave-types', [StudentLeaveApplicationController::class, 'fetchStudentLeaveTypes'])->name('fetch.student.leave.types');
+    Route::post('student-leave/{id}/change-status', [StudentLeaveApplicationController::class, 'changeStatus'])->name('student-leave.changeStatus');
+
+    // web.php ya routes file
+    Route::get('student-leave/approved', [StudentLeaveApplicationController::class, 'approvedLeaves'])
+        ->name('student-leave.approved');
+
+    Route::get('student-leave/declined', [StudentLeaveApplicationController::class, 'declinedLeaves'])
+        ->name('student-leave.declined');
+
+
+
 
 
 
@@ -316,6 +331,7 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::post('teacher-leave', [TeacherLeaveApplicationController::class, 'store'])->name('teacher-leave.store');
     Route::put('teacher-leave/{id}', [TeacherLeaveApplicationController::class, 'update'])->name('teacher-leave.update');
     Route::delete('teacher-leave/{id}', [TeacherLeaveApplicationController::class, 'destroy'])->name('teacher-leave.destroy');
+    Route::post('teacher-leave/change-status/{id}', [TeacherLeaveApplicationController::class, 'changeStatus'])->name('teacher-leave.changeStatus');
     Route::get('fetch-staff/{type}', [TeacherLeaveApplicationController::class, 'fetchStaffByType']);
     Route::get('fetch-leave-types/{type}', [TeacherLeaveApplicationController::class, 'fetchLeaveTypesByStaffType']);
 
@@ -341,10 +357,10 @@ Route::middleware(['auth'])->group(function () {
 
 
     // Teacher Routes     Manage Class Routes
-    Route::get('/teacher/classes', [TeacherManageClassController::class, 'index'])->name('teachers.classes.index');
-    Route::post('/teacher/classes', [TeacherManageClassController::class, 'store'])->name('teachers.classes.store');
-    Route::put('/teacher/classes/{id}', [TeacherManageClassController::class, 'update'])->name('teachers.classes.update');
-    Route::delete('/teacher/classes/{id}', [TeacherManageClassController::class, 'destroy'])->name('teachers.classes.destroy');
+    Route::get('/teacher/manageclasses', [TeacherManageClassController::class, 'index'])->name('teachers.classes.index');
+    Route::post('/teacher/manageclasses', [TeacherManageClassController::class, 'store'])->name('teachers.classes.store');
+    Route::put('/teacher/manageclasses/{id}', [TeacherManageClassController::class, 'update'])->name('teachers.classes.update');
+    Route::delete('/teacher/manageclasses/{id}', [TeacherManageClassController::class, 'destroy'])->name('teachers.classes.destroy');
 
 
     // Teacher Routes             Manage Section Routes
@@ -503,6 +519,16 @@ Route::middleware(['auth', 'role:student'])->group(function () {
 
     //Student ROutes        StudentMarkSheet
     Route::get('/student/mark-sheet', [StudentMarkSheetController::class, 'showMarkSheet'])->name('admitstudent.student.marksheet.form');
+
+    //Student ROutes        Student Subject Controller
+    Route::get('/student/subjects', [StudentSubjectController::class, 'index'])->name('student.subjects.index');
+
+
+    // Named Routes for Student Schedule
+    Route::get('/AdmitStudent/student-schedules', [AdmitStudentScheduleController::class, 'index'])->name('admitstudent.student_schedule.index');
+    Route::get('/admitstudent/student-schedule/{student_id}', [AdmitStudentScheduleController::class, 'fetchStudentScheduleById']);
+
+
 
 });
 

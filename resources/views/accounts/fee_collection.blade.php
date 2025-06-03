@@ -28,22 +28,23 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="text-gray-600 text-13">Select Class:</label>
-                            <select name="class_id" class="form-control form-select h6 rounded-4 py-6 px-8" required>
+                            <select name="class_id" id="classSelect" class="form-control form-select h6 rounded-4 py-6 px-8"
+                                required>
                                 <option value="">Select Class</option>
                                 @foreach ($classes as $class)
                                     <option value="{{ $class->id }}">{{ $class->name }}</option>
                                 @endforeach
                             </select>
                         </div>
+
                         <div class="col-md-6">
                             <label class="text-gray-600 text-13">Select Student:</label>
-                            <select name="student_id" class="form-control form-select h6 rounded-4 py-6 px-8" required>
+                            <select name="student_id" id="studentSelect"
+                                class="form-control form-select h6 rounded-4 py-6 px-8" required>
                                 <option value="">Select Student</option>
-                                @foreach ($students as $student)
-                                    <option value="{{ $student->id }}">{{ $student->name }}</option>
-                                @endforeach
                             </select>
                         </div>
+
                     </div>
 
                     <div class="row mb-3">
@@ -132,9 +133,47 @@
             </div>
         </div>
 
+
     </div>
 
     @push('scripts')
+        <script>
+            $(document).ready(function() {
+                $('#classSelect').change(function() {
+                    var classId = $(this).val();
+
+                    if (classId) {
+                        $.ajax({
+                            url: '{{ url('/admin/get-students-by-class') }}/' + classId,
+                            type: 'GET',
+                            dataType: 'json',
+                            success: function(data) {
+                                var studentSelect = $('#studentSelect');
+                                studentSelect.empty();
+                                studentSelect.append('<option value="">Select Student</option>');
+
+                                if (data.length > 0) {
+                                    $.each(data, function(key, student) {
+                                        studentSelect.append('<option value="' + student
+                                            .id + '">' + student.name + '</option>');
+                                    });
+                                } else {
+                                    studentSelect.append(
+                                        '<option value="">No students found</option>');
+                                }
+                            },
+                            error: function() {
+                                alert('Failed to fetch students.');
+                            }
+                        });
+                    } else {
+                        $('#studentSelect').empty().append('<option value="">Select Student</option>');
+                    }
+                });
+            });
+        </script>
+
+
         <script>
             document.addEventListener("DOMContentLoaded", function() {
                 const checkboxes = document.querySelectorAll('.fee-type-checkbox');

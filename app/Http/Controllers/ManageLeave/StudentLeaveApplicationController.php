@@ -13,17 +13,14 @@ use App\Http\Controllers\Controller;
 class StudentLeaveApplicationController extends Controller
 {
     public function index()
-{
-    $leaveRequests = StudentLeaveApplication::with(['applicant', 'leaveType', 'class', 'section'])->get();
-    $classes = ManageClass::all();
-    $leaveTypes = LeaveType::whereNotNull('admit_student_id')->get(); // Fetch leave types for students
+    {
+        $leaveRequests = StudentLeaveApplication::with(['applicant', 'leaveType', 'class', 'section'])->get();
+        $classes = ManageClass::all();
+        $leaveTypes = LeaveType::whereNotNull('admit_student_id')->get();
+        $sections = ManageSection::all();
 
-    // Fetch sections based on the first class (or handle the selection dynamically)
-    $sections = ManageSection::all();
-
-    return view('manageleave.student_leave', compact('leaveRequests', 'classes', 'leaveTypes', 'sections')); // Pass 'sections' to the view
-}
-
+        return view('manageleave.student_leave', compact('leaveRequests', 'classes', 'leaveTypes', 'sections')); // Pass 'sections' to the view
+    }
 
     public function fetchSectionsByClass($classId)
     {
@@ -81,6 +78,39 @@ class StudentLeaveApplicationController extends Controller
 
         return redirect()->route('student-leave.index')->with('success', 'Leave Request Updated Successfully.');
     }
+    public function changeStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:approved,declined',
+        ]);
+
+        $leaveRequest = StudentLeaveApplication::findOrFail($id);
+        $leaveRequest->status = $request->status;
+        $leaveRequest->save();
+
+        return redirect()->route('student-leave.index')->with('success', 'Leave request status updated successfully.');
+    }
+
+
+    public function approvedLeaves()
+    {
+        $leaveRequests = StudentLeaveApplication::with(['applicant', 'leaveType', 'class', 'section'])
+            ->where('status', 'approved')
+            ->get();
+
+        return view('manageleave.approved_leaves', compact('leaveRequests'));
+    }
+
+    // Show all declined leaves
+    public function declinedLeaves()
+    {
+        $leaveRequests = StudentLeaveApplication::with(['applicant', 'leaveType', 'class', 'section'])
+            ->where('status', 'declined')
+            ->get();
+
+        return view('manageleave.declined_leaves', compact('leaveRequests'));
+    }
+
 
     public function destroy($id)
     {

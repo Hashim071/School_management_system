@@ -1,8 +1,8 @@
-{{-- @extends('layouts.student_layout')
+@extends('layouts.student_layout')
 
 @section('content')
     <div class="dashboard-body">
-
+        <!-- Success/Error Messages -->
         @if (session('success'))
             <script>
                 toastr.success("{{ session('success') }}");
@@ -14,305 +14,221 @@
             </script>
         @endif
 
-        <div class="breadcrumb-with-buttons mb-24 flex-between flex-wrap gap-8">
-            <div class="breadcrumb mb-24">
-                <ul class="flex-align gap-4">
-                    <li><a href="{{ route('admitstudents.dashboard') }}"
-                            class="text-gray-200 fw-normal text-15 hover-text-main-600">Home</a></li>
-                    <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
-                    <li><span class="text-main-600 fw-normal text-15">Manage Schedule</span></li>
-                </ul>
-            </div>
-
+        <!-- Breadcrumb Start -->
+        <div class="breadcrumb mb-24">
+            <ul class="flex-align gap-4">
+                <li><a href="{{ route('admitstudents.dashboard') }}"
+                        class="text-gray-200 fw-normal text-15 hover-text-main-600">Home</a></li>
+                <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
+                <li><span class="text-main-600 fw-normal text-15">Student Schedule</span></li>
+            </ul>
         </div>
+        <!-- Breadcrumb End -->
 
-        <div class="card overflow-hidden">
-            <div class="card-body p-0 overflow-x-auto">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th class="h6 text-gray-300">ID</th>
-                            <th class="h6 text-gray-300">Teacher</th>
-                            <th class="h6 text-gray-300">Class</th>
-                            <th class="h6 text-gray-300">Subject</th>
-                            <th class="h6 text-gray-300">Timings</th>
-                            <th class="h6 text-gray-300">Day</th>
-                            <th class="h6 text-gray-300">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($schedules as $schedule)
+        <!-- Student Schedule Data -->
+        <div class="card mt-24">
+            <div class="card-body">
+                <h4 class="mb-4">Student Schedules</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle" id="scheduleTable">
+                        <thead>
                             <tr>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->id }}</span></td>
-                                <td><span
-                                        class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->teacher->staff->name }}</span>
-                                </td>
-
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageClass->name }}</span>
-                                </td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->subject->name }}</span></td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->timings }}</span></td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->day }}</span></td>
-                                <td>
-
-                                    <!-- View Button - Opens View Modal -->
-                                    <button type="button"
-                                        class="bg-success-50 text-gray-300 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white"
-                                        data-bs-toggle="modal" data-bs-target="#viewScheduleModal"
-                                        onclick="fetchScheduleDirect({{ $schedule->teacher->id }})">
-                                        View
-                                    </button>
-
-
-                                </td>
+                                <th class="h6 text-gray-300">ID</th>
+                                <th class="h6 text-gray-300">Teacher Name</th>
+                                <th class="h6 text-gray-300">Subject</th>
+                                <th class="h6 text-gray-300">Class</th>
+                                <th class="h6 text-gray-300">Room No</th>
+                                <th class="h6 text-gray-300">Section</th>
+                                <th class="h6 text-gray-300">Timings</th>
+                                <th class="h6 text-gray-300">Actions</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-footer">
-                {{ $schedules->links() }}
-            </div>
-        </div>
+                        </thead>
+                        <tbody>
+                            @foreach ($schedulesData as $schedule)
+                                <tr>
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->id }}</span></td>
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->schedule->teacher->staff->name ?? 'N/A' }}</span>
+                                    </td>
+                                    <!-- Display teacher's name -->
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->schedule->subject->name }}</span>
+                                    </td>
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageClass->name }}</span>
+                                    </td>
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageClass->numeric_name }}</span>
+                                    </td>
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->manageSection->name }}</span>
+                                    </td>
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->schedule->timings }}</span>
+                                    </td>
+                                    <td>
 
 
+                                        <!-- View Button - Opens View Modal -->
+                                        <button type="button"
+                                            class="bg-success-50 text-gray-300 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white"
+                                            data-bs-toggle="modal" data-bs-target="#viewScheduleModal"
+                                            onclick="fetchStudentScheduleDetails({{ $schedule->student_id }})">
+                                            View
+                                        </button>
 
-        <!-- View Schedule Modal for Students -->
-        <div class="modal fade" id="viewScheduleModal" tabindex="-1" aria-labelledby="viewScheduleModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">View Your Schedule</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="table-responsive">
-                            <table class="table table-bordered" id="scheduleTable">
-                                <thead>
-                                    <tr>
-                                        <th>Subject</th>
-                                        <th>Teacher</th>
-                                        <th>Timings</th>
-                                        <th>Day</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="scheduleTableBody">
-                                    <tr>
-                                        <td colspan="4" class="text-center">Please select a class to view your schedule.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
+    </div>
 
-        <script>
-            data.subjects.forEach(subject => {
-                let row = document.createElement('tr');
-                // ... generate row HTML ...
-                tbody.appendChild(row);
 
-                // BIND clash check
-                const teacherSelect = row.querySelector('select[name="teachers[]"]');
-                const startTimeSelect = row.querySelector('select[name="start_time[]"]');
+    <!-- View Schedule Modal for Student Schedule -->
+    <div class="modal fade" id="viewScheduleModal" tabindex="-1" aria-labelledby="viewScheduleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-0 rounded-4 shadow"
+                style="backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.85);">
 
-                [teacherSelect, startTimeSelect].forEach(input => {
-                    input.addEventListener('change', () => {
-                        const teacherId = teacherSelect.value;
-                        const startTime = startTimeSelect.value;
-                        const endTime = row.querySelector('input[name="end_time[]"]').value;
-                        const checkedDays = Array.from(row.querySelectorAll(
-                                'input[type="checkbox"]:checked'))
-                            .map(dayCheckbox => dayCheckbox.value);
+                <!-- Header -->
+                <div class="modal-header border-bottom-0"
+                    style="border-radius: 1rem 1rem 0 0; background: rgba(240, 244, 250, 0.8);">
+                    <h5 class="modal-title fw-bold text-dark" id="viewScheduleModalLabel">
+                        🎓 Student Schedule Overview
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
 
-                        if (teacherId && startTime && endTime && checkedDays.length > 0) {
-                            fetch('/check-schedule-clash', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': document.querySelector(
-                                            'meta[name="csrf-token"]').getAttribute('content'),
-                                    },
-                                    body: JSON.stringify({
-                                        teacher_id: teacherId,
-                                        start_time: startTime,
-                                        end_time: endTime,
-                                        days: checkedDays
-                                    })
-                                })
-                                .then(res => res.json())
-                                .then(data => {
-                                    if (data.clash) {
-                                        toastr.warning(
-                                            '⚠️ This teacher already has a class during this time on selected days!'
-                                        );
-                                    }
-                                });
-                        }
-                    });
-                });
-            });
-        </script>
+                <!-- Body -->
+                <div class="modal-body px-4 pb-4">
 
-        <script>
-            function fetchScheduleDirect(teacherId) {
-                // Clear the existing content in the modal's table body before updating
-                let tableBody = document.getElementById('scheduleTableBody');
-                tableBody.innerHTML = '<tr><td colspan="4" class="text-center">Loading schedule...</td></tr>';
+                    <!-- Student Info -->
+                    <div class="row g-2 mb-4 p-3 shadow-sm rounded-4" style="background: #f1f5f9;">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted mb-1">👤 Student Name</label>
+                            <div class="form-control border-0 bg-white shadow-sm">{{ auth()->user()->name ?? 'N/A' }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted mb-1">🆔 Roll No</label>
+                            <div class="form-control border-0 bg-white shadow-sm">{{ $student->roll_no ?? 'N/A' }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted mb-1">🏷️ Section</label>
+                            <div class="form-control border-0 bg-white shadow-sm">
+                                {{ $student->manageSection->name ?? 'N/A' }}</div>
+                        </div>
+                    </div>
 
-                fetch(`/student/get-schedule/${teacherId}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        tableBody.innerHTML = ''; // Clear the loading message
-                        if (data.length === 0) {
-                            tableBody.innerHTML =
-                                '<tr><td colspan="4" class="text-center">No schedule found for this teacher.</td></tr>';
-                        } else {
-                            data.forEach(schedule => {
-                                tableBody.innerHTML += `
+                    <!-- Schedule Table -->
+                    <div class="table-responsive rounded-4 shadow-sm overflow-hidden">
+                        <table class="table table-hover align-middle mb-0" style="background: white;">
+                            <thead style="background-color: #f0f4f8;">
+                                <tr class="text-muted small">
+                                    <th>👨‍🏫 Teacher</th>
+                                    <th>🏫 Class</th>
+                                    <th>📘 Subject</th>
+                                    <th>🚪 Room No</th>
+                                    <th>🕒 Timings</th>
+                                    <th>📅 Day</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTableBody" class="table-light">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        Click the View button to load your schedule.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer border-top-0"
+                    style="background: rgba(240, 244, 250, 0.8); border-radius: 0 0 1rem 1rem;">
+                    <button type="button" class="btn btn-dark rounded-pill px-4" onclick="printSchedule()">🖨️
+                        Print</button>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
+                        data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function printSchedule() {
+            const printContent = document.querySelector('#viewScheduleModal .modal-body').innerHTML;
+
+            const printWindow = window.open('', '', 'width=1000,height=800');
+            printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Print Schedule</title>
+                    <style>
+                        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #fff; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        table, th, td { border: 1px solid #ccc; }
+                        th, td { padding: 10px; text-align: left; }
+                        th { background: #f0f0f0; }
+                        .info-box { margin-bottom: 20px; padding: 10px; border: 1px solid #ddd; }
+                        .info-box label { font-weight: bold; display: block; margin-bottom: 5px; }
+                    </style>
+                </head>
+                <body>
+                    <h2>Student Schedule</h2>
+                    ${printContent}
+                </body>
+            </html>
+        `);
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+            printWindow.close();
+        }
+    </script>
+
+    {{-- View Schedule Modal Script --}}
+    <script>
+        function fetchStudentScheduleDetails(studentId) {
+            const tbody = document.getElementById('scheduleTableBody');
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center">Loading...</td></tr>`;
+
+            fetch(`/admitstudent/student-schedule/${studentId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" class="text-center">No schedule found.</td></tr>`;
+                        return;
+                    }
+
+                    let rows = '';
+                    data.forEach(schedule => {
+                        rows += `
                         <tr>
-                            <td>${schedule.subject_name}</td>
                             <td>${schedule.teacher_name}</td>
+                            <td>${schedule.class_name}</td>
+                            <td>${schedule.subject_name}</td>
+                            <td>${schedule.room_no}</td>  <!-- yahan manageClass.numeric_name show hoga -->
                             <td>${schedule.timings}</td>
                             <td>${schedule.day}</td>
-                        </tr>`;
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error fetching schedule:', error);
-                        tableBody.innerHTML =
-                            '<tr><td colspan="4" class="text-center">Failed to load schedule. Please try again later.</td></tr>';
+                        </tr>
+                        `;
                     });
-            }
-        </script>
 
-        <script>
-            function printSchedule() {
-                let content = document.getElementById('scheduleTable').outerHTML;
-                let original = document.body.innerHTML;
-                document.body.innerHTML = `
-            <html><head><title>Schedule</title>
-            <style>table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #333; padding: 10px; }</style>
-            </head><body>${content}</body></html>`;
-                window.print();
-                document.body.innerHTML = original;
-            }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                document.getElementById('class_id').addEventListener('change', function() {
-                    let classId = this.value;
-                    let tbody = document.getElementById('scheduleBody');
-                    tbody.innerHTML = '';
-
-                    if (classId) {
-                        fetch('/get-subjects-teachers/' + classId)
-                            .then(res => res.json())
-                            .then(data => {
-                                data.subjects.forEach(subject => {
-                                    let row = document.createElement('tr');
-                                    let days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-                                    let dayHTML = days.map(day => `
-                                <div class="form-check me-2">
-                                    <input class="form-check-input" type="checkbox" name="days[${subject.id}][]" value="${day}">
-                                    <label class="form-check-label">${day}</label>
-                                </div>`).join('');
-
-                                    row.innerHTML = `
-                                <td>
-                                    <input type="text" class="form-control" value="${subject.name}" readonly>
-                                    <input type="hidden" name="subjects[]" value="${subject.id}">
-                                </td>
-                                <td>
-                                    <select class="form-select" name="teachers[]" required>
-                                        <option value="" disabled selected>Select Teacher</option>
-                                        ${data.teachers.map(teacher => `<option value="${teacher.id}">${teacher.staff_name}</option>`).join('')}
-                                    </select>
-                                </td>
-                                <td><select class="form-select time-slot" name="start_time[]" required>
-                                    <option value="" disabled selected>Select Time</option>
-                                    @php
-                                        $start = strtotime('08:00');
-                                        $end = strtotime('13:00'); // last slot is 1pm to 2pm
-                                    @endphp
-                                    @for ($time = $start; $time <= $end; $time += 3600)
-                                        <option value="{{ date('H:i', $time) }}">{{ date('g:i A', $time) }} - {{ date('g:i A', $time + 3600) }}</option>
-                                    @endfor
-                                </select>
-                                <input type="hidden" class="end-time" name="end_time[]" />
-                                </td>
-                                <td><div class="d-flex flex-wrap">${dayHTML}</div></td>
-                            `;
-                                    tbody.appendChild(row);
-                                });
-                            });
-                    }
+                    tbody.innerHTML = rows;
+                })
+                .catch(err => {
+                    console.error(err);
+                    tbody.innerHTML =
+                        `<tr><td colspan="5" class="text-center text-danger">Error loading schedule.</td></tr>`;
                 });
-
-            });
-        </script>
-
-        <script>
-            document.addEventListener('change', function(e) {
-                if (e.target.classList.contains('time-slot')) {
-                    const selected = e.target.value;
-                    const endInput = e.target.closest('tr').querySelector('.end-time');
-                    if (selected) {
-                        const [hour, minute] = selected.split(':');
-                        const date = new Date();
-                        date.setHours(+hour + 1, +minute);
-                        const endFormatted = date.toTimeString().substring(0, 5);
-                        endInput.value = endFormatted;
-                    }
-                }
-            });
-        </script>
-
-        <script>
-            row.querySelectorAll('select[name="teachers[]"], select[name="start_time[]"]').forEach(input => {
-                input.addEventListener('change', () => {
-                    const teacherId = row.querySelector('select[name="teachers[]"]').value;
-                    const startTime = row.querySelector('select[name="start_time[]"]').value;
-                    const endTime = row.querySelector('input[name="end_time[]"]').value;
-                    const checkedDays = Array.from(row.querySelectorAll('input[type="checkbox"]:checked'))
-                        .map(dayCheckbox => dayCheckbox.value);
-
-                    if (teacherId && startTime && endTime && checkedDays.length > 0) {
-                        fetch('/check-schedule-clash', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                        .getAttribute('content'),
-                                },
-                                body: JSON.stringify({
-                                    teacher_id: teacherId,
-                                    start_time: startTime,
-                                    end_time: endTime,
-                                    days: checkedDays
-                                })
-                            })
-                            .then(res => res.json())
-                            .then(data => {
-                                if (data.clash) {
-                                    toastr.warning(
-                                        '⚠️ This teacher already has a class during this time on selected days!'
-                                    );
-                                }
-                            });
-                    }
-                });
-            });
-        </script>
-
-
-    </div>
-@endsection --}}
+        }
+    </script>
+@endsection

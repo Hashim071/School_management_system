@@ -11,9 +11,6 @@ use Illuminate\Http\Request;
 
 class SubjectController extends Controller
 {
-    /**
-     * Display a listing of the subjects.
-     */
     public function index()
     {
         $subjects = Subject::with(['manageClass', 'teacher.staff'])->paginate(10);

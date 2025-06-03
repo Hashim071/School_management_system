@@ -15,7 +15,7 @@
 
         <div class="card overflow-hidden">
             <div class="card-body p-0 overflow-x-auto">
-                @if($section)
+                @if ($section)
                     <table class="table table-striped">
                         <thead>
                             <tr>
@@ -29,9 +29,10 @@
                             <tr>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->id }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->name }}</span></td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->class->name }}</span></td>
+                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->manageClass->name }}
+                                    </span></td>
                                 <td>
-                                    @if($section->teacher)
+                                    @if ($section->teacher)
                                         <span class="h6 mb-0 fw-medium text-gray-300">{{ $section->teacher->name }}</span>
                                     @else
                                         <span class="h6 mb-0 fw-medium text-gray-300">No Teacher Assigned</span>

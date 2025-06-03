@@ -36,7 +36,7 @@
                             <tr>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->id }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->name }}</span></td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->class->name }}</span></td>
+                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $section->manageClass->name }}</span></td>
                                 <td>
                                     @if ($section->teacher)
                                         <span class="h6 mb-0 fw-medium text-gray-300">{{ $section->teacher->name }}</span>
@@ -69,8 +69,9 @@
             </div>
         </div>
 
+
+<!-- Edit Section Modal -->
         @foreach ($sections as $section)
-            <!-- Edit Section Modal -->
             <div class="modal fade" id="editSectionModal{{ $section->id }}" tabindex="-1"
                 aria-labelledby="editSectionModalLabel{{ $section->id }}" aria-hidden="true">
                 <div class="modal-dialog">

@@ -34,7 +34,6 @@
     <!-- Add this to your <head> -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
-
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 
@@ -104,13 +103,13 @@
                                 {{-- Teacher Schedules --}}
                                 <li class="sidebar-submenu__item">
                                     <a href="{{ route('schedules.index') }}" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-calendar"></i></span> Teacher Timetables
+                                        <span class="icon"><i class="ph ph-calendar"></i></span> Teacher Schedules
                                     </a>
                                 </li>
 
                                 <li class="sidebar-submenu__item">
                                     <a href="{{route('student_schedule.index')}}" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-calendar"></i></span> Student Timetables
+                                        <span class="icon"><i class="ph ph-calendar"></i></span> Student Schedules
                                     </a>
                                 </li>
                             </ul>
@@ -150,6 +149,35 @@
                         </li>
 
 
+                        {{-- Staff --}}
+                        <li class="sidebar-menu__item has-dropdown">
+                            <a href="javascript:void(0)" class="sidebar-menu__link">
+                                <span class="icon"><i class="ph ph-users-three"></i></span> <!-- Updated Icon -->
+                                <span class="text">Staff</span>
+                            </a>
+                            <ul class="sidebar-submenu">
+                                {{-- Staff List --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('staff.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-list"></i></span> Staff List
+                                    </a>
+                                </li>
+                                {{-- Accountants --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('accountants.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-calculator"></i></span> Accountants
+                                    </a>
+                                </li>
+                                {{-- Teachers --}}
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('teachers.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Teacher
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+
                         {{-- Daily Attendance --}}
                         <li class="sidebar-menu__item has-dropdown">
                             <a href="javascript:void(0)" class="sidebar-menu__link">
@@ -165,8 +193,8 @@
                                 </li>
                                 {{-- Teacher Attendance --}}
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teacher_attendance.index') }}" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Teacher
+                                    <a href="{{ route('staff_attendance.index') }}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Staff
                                         Attendance
                                     </a>
                                 </li>
@@ -203,52 +231,16 @@
                                 </li>
 
                                 <li class="sidebar-submenu__item">
-                                    <a href="" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Waiting
-                                        Application
-                                    </a>
-                                </li>
-
-                                <li class="sidebar-submenu__item">
-                                    <a href="" class="sidebar-submenu__link">
+                                    <a href="{{route('student-leave.approved')}}" class="sidebar-submenu__link">
                                         <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Approved
                                         Application
                                     </a>
                                 </li>
 
                                 <li class="sidebar-submenu__item">
-                                    <a href="" class="sidebar-submenu__link">
+                                    <a href="{{route('student-leave.declined')}}" class="sidebar-submenu__link">
                                         <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Declined
                                         Application
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-
-
-                        {{-- Staff --}}
-                        <li class="sidebar-menu__item has-dropdown">
-                            <a href="javascript:void(0)" class="sidebar-menu__link">
-                                <span class="icon"><i class="ph ph-users-three"></i></span> <!-- Updated Icon -->
-                                <span class="text">Staff</span>
-                            </a>
-                            <ul class="sidebar-submenu">
-                                {{-- Staff List --}}
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('staff.index') }}" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-list"></i></span> Staff List
-                                    </a>
-                                </li>
-                                {{-- Accountants --}}
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('accountants.index') }}" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-calculator"></i></span> Accountants
-                                    </a>
-                                </li>
-                                {{-- Teachers --}}
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teachers.index') }}" class="sidebar-submenu__link">
-                                        <span class="icon"><i class="ph ph-chalkboard-teacher"></i></span> Teacher
                                     </a>
                                 </li>
                             </ul>
@@ -329,7 +321,7 @@
                             <ul class="sidebar-submenu">
                                 {{-- Fee Collections --}}
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('fee_collection.create') }}" class="sidebar-submenu__link">
+                                    <a href="{{ route('fee_collection.index') }}" class="sidebar-submenu__link">
                                         <span class="icon"><i class="ph ph-money"></i></span> Fee Collections
                                     </a>
                                 </li>
@@ -499,6 +491,7 @@
 
         @yield('content')
 
+        {{-- Footer --}}
         <div class="dashboard-footer">
             <div class="flex-between flex-wrap gap-16">
                 <p class="text-gray-300 text-13 fw-normal"> &copy; Copyright Edmate 2024, All Right Reserverd</p>
@@ -515,6 +508,7 @@
                 </div>
             </div>
         </div>
+
     </div>
     @stack('scripts')
 

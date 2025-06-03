@@ -43,7 +43,7 @@ class StudentAttendanceController extends Controller
         $request->validate([
             'attendance' => 'required|array',
             'attendance.*.student_id' => 'required|exists:admit_students,id',
-            'attendance.*.status' => 'required|in:present,absent',
+            'attendance.*.status' => 'required|in:present,late,absent',
             'class_id' => 'required|exists:manage_classes,id',
             'date' => 'required|date'
         ]);
@@ -75,4 +75,21 @@ class StudentAttendanceController extends Controller
             'class_id' => $request->class_id
         ])->with('success', 'Attendance recorded successfully.');
     }
+
+    public function allAttendance(Request $request)
+    {
+        $classId = $request->input('class_id', null);
+        $classes = ManageClass::all();
+
+        $query = StudentAttendance::with(['student', 'class'])->orderBy('date', 'desc');
+
+        if ($classId) {
+            $query->where('class_id', $classId);
+        }
+
+        $allAttendanceRecords = $query->paginate(30);
+
+        return view('dailyattendance.student_attendance', compact('allAttendanceRecords', 'classes', 'classId'));
+    }
+
 }

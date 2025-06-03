@@ -18,14 +18,19 @@ class Schedule extends Model
     }
 
     public function teacher()
-{
-    return $this->belongsTo(Teacher::class, 'teacher_id')->with('staff'); // Load staff relationship
-}
+    {
+        return $this->belongsTo(Teacher::class, 'teacher_id')->with('staff'); // Load staff relationship
+    }
 
 
     public function manageClass()
     {
         return $this->belongsTo(ManageClass::class, 'class_id');
+    }
+
+    public function manageSection()
+    {
+        return $this->belongsTo(ManageSection::class, 'section_id');
     }
 
     public function subject()

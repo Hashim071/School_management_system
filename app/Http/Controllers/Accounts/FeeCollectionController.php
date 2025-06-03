@@ -13,17 +13,20 @@ use App\Http\Controllers\Controller;
 
 class FeeCollectionController extends Controller
 {
-    public function create()
+    public function index()
     {
         $classes = ManageClass::all();
         $students = AdmitStudent::all();
         $feeTypes = FeeType::all();
-        $discounts = Discount::all(); // 👈 Add this line
-        $collections = FeeCollection::with('student', 'class')->latest()->get(); // 👈 Load related data
-        return view('accounts.fee_collection', compact('classes', 'students', 'feeTypes', 'collections', 'discounts'));
+        $discounts = Discount::all();
+        $collections = FeeCollection::with('student', 'class')->latest()->get();
 
+        // Calculate total fees collected (sum of fee_amount for all 'Paid' or all statuses as needed)
+        $totalFeesCollected = FeeCollection::where('status', 'Paid')->sum('fee_amount');
 
+        return view('accounts.fee_collection', compact('classes', 'students', 'feeTypes', 'collections', 'discounts', 'totalFeesCollected'));
     }
+
 
     public function store(Request $request)
     {
@@ -54,7 +57,7 @@ class FeeCollectionController extends Controller
 
         FeeCollection::create($data);
 
-        return redirect()->route('fee_collection.create')
+        return redirect()->route('fee_collection.index')
             ->with('success', 'Fee collection recorded successfully!')
             ->with('show_invoice', true)
             ->with('invoice_data', [

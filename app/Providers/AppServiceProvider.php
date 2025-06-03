@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Staff;
+use App\Models\FeeCollection;
 use App\Observers\StaffObserver;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,5 +24,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Staff::observe(StaffObserver::class);
+
+        View::composer('*', function ($view) {
+            $totalFeesCollected = FeeCollection::where('status', 'Paid')->sum('fee_amount');
+            $view->with('totalFeesCollected', $totalFeesCollected);
+        });
     }
 }

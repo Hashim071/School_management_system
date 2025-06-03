@@ -55,21 +55,21 @@
                         <table class="table mt-4">
                             <thead>
                                 <tr>
-                                    <th>Student Name</th>
-                                    <th>Email</th>
-                                    <th>Phone</th>
-                                    <th>Roll No</th>
-                                    <th>Status</th>
+                                    <th class="text-gray-300">Student Name</th>
+                                    <th class="text-gray-300">Email</th>
+                                    <th class="text-gray-300">Phone</th>
+                                    <th class="text-gray-300">Roll No</th>
+                                    <th class="text-gray-300">Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($students as $student)
                                     <tr>
-                                        <td>{{ $student->name }}</td>
-                                        <td>{{ $student->email }}</td> <!-- Display email -->
-                                        <td>{{ $student->phone_number }}</td> <!-- Display phone number -->
-                                        <td>{{ $student->roll_no }}</td> <!-- Display roll number -->
-                                        <td>
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->name }}</span></td>
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->email }}</span></td> <!-- Display email -->
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->phone_number }}</span></td> <!-- Display phone number -->
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->roll_no }}</span></td> <!-- Display roll number -->
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">
                                             <label>
                                                 <input type="radio" name="attendance[{{ $loop->index }}][status]"
                                                     value="present" @if (isset($attendanceStatus[$student->id]) && $attendanceStatus[$student->id] == 'present') checked @endif>
@@ -82,7 +82,7 @@
                                             </label>
                                             <input type="hidden" name="attendance[{{ $loop->index }}][student_id]"
                                                 value="{{ $student->id }}">
-                                        </td>
+                                        </span></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -103,21 +103,21 @@
                     <table class="table mt-4">
                         <thead>
                             <tr>
-                                <th>Student Name</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Roll No</th>
-                                <th>Status</th>
+                                <th class="text-gray-300">Student Name</th>
+                                <th class="text-gray-300">Email</th>
+                                <th class="text-gray-300">Phone</th>
+                                <th class="text-gray-300">Roll No</th>
+                                <th class="text-gray-300">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($attendance as $att)
                                 <tr>
-                                    <td>{{ $att->student->name }}</td>
-                                    <td>{{ $att->student->email }}</td> <!-- Display email -->
-                                    <td>{{ $att->student->phone_number }}</td> <!-- Display phone number -->
-                                    <td>{{ $att->student->roll_no }}</td> <!-- Display roll number -->
-                                    <td>{{ ucfirst($att->status) }}</td> <!-- Display status -->
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->name }}</span></td>
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->email }}</span></td> <!-- Display email -->
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->phone_number }}</span></td> <!-- Display phone number -->
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->roll_no }}</span></td> <!-- Display roll number -->
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ ucfirst($att->status) }}</span></td> <!-- Display status -->
                                 </tr>
                             @endforeach
                         </tbody>
