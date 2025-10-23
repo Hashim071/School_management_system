@@ -10,8 +10,18 @@ class AdmitStudent extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'guardian', 'class_id', 'section_id', 'roll_no', 'birthday', 'gender',
-        'address', 'phone_number', 'email', 'password', 'image' // Add this
+        'name',
+        'guardian',
+        'class_id',
+        'section_id',
+        'roll_no',
+        'birthday',
+        'gender',
+        'address',
+        'phone_number',
+        'email',
+        'password',
+        'image' // Add this
     ];
 
     protected $hidden = ['password'];
@@ -36,13 +46,10 @@ class AdmitStudent extends Model
     {
         return $this->hasMany(MarksEntry::class);
     }
-// In AdmitStudent model
-// In AdmitStudent model
-public function user()
-{
-    return $this->belongsTo(User::class, 'admit_student_id'); // Use the correct foreign key column
-}
 
-
-
+    // AdmitStudent.php
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

@@ -70,10 +70,25 @@ class StudentScheduleController extends Controller
 
     public function update(Request $request, $id)
     {
-        $schedule = StudentSchedule::findOrFail($id);
-        $schedule->update($request->all());
+        // Validate the incoming request data
+        $request->validate([
+            'class_id' => 'required',
+            'section_id' => 'required',
+            'student_id' => 'required|exists:admit_students,id',
+            'schedule_id' => 'required|exists:schedules,id',
+        ]);
 
-        return redirect()->route('student_schedule.index')->with('success', 'Schedule updated successfully');
+        // Find and update the schedule record
+        $studentSchedule = StudentSchedule::findOrFail($id);
+        $studentSchedule->update([
+            'class_id' => $request->class_id,
+            'section_id' => $request->section_id,
+            'student_id' => $request->student_id,
+            'schedule_id' => $request->schedule_id,
+        ]);
+
+        return redirect()->route('student_schedule.index')
+            ->with('success', 'Schedule updated successfully');
     }
 
     public function getSubjectsByClass($classId)
@@ -105,6 +120,15 @@ class StudentScheduleController extends Controller
             ->get();
 
         return response()->json($students);
+    }
+
+    public function getSectionsByClass($classId)
+    {
+        $sections = ManageSection::where('class_id', $classId)
+            ->select('id', 'name')
+            ->get();
+
+        return response()->json($sections);
     }
 
     public function getSchedulesByClass($classId)
@@ -156,5 +180,3 @@ class StudentScheduleController extends Controller
         return redirect()->route('student_schedule.index')->with('success', 'Schedule deleted successfully');
     }
 }
-
-

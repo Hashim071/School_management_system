@@ -10,6 +10,7 @@ class CreateAdmitStudentsTable extends Migration
     {
         Schema::create('admit_students', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
             $table->foreignId('section_id')->constrained('manage_sections')->onDelete('cascade');
             $table->string('image')->nullable();
@@ -23,10 +24,7 @@ class CreateAdmitStudentsTable extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->timestamps();
-
-
         });
-
     }
 
     public function down()

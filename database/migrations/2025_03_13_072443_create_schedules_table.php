@@ -9,12 +9,12 @@ return new class extends Migration {
     {
         Schema::create('schedules', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('teacher_id')->constrained('staff')->onDelete('cascade');
+            $table->foreignId('teacher_id')->constrained('teachers')->onDelete('cascade'); // ✅ FIXED
             $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
             $table->foreignId('subject_id')->constrained('subjects')->onDelete('cascade');
             $table->string('timings');
-            $table->time('start_time'); // new
-            $table->time('end_time');   // new
+            $table->time('start_time');
+            $table->time('end_time');
             $table->string('day');
             $table->timestamps();
         });

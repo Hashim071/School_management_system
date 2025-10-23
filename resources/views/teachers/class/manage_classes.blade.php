@@ -24,6 +24,7 @@
                 <table class="table table-striped">
                     <thead>
                         <tr>
+                            <th class="h6 text-gray-300">ID</th>
                             <th class="h6 text-gray-300">Class Name</th>
                             <th class="h6 text-gray-300">Numeric Name</th>
                             <th class="h6 text-gray-300">Teacher</th>
@@ -33,6 +34,7 @@
                     <tbody>
                         @foreach ($classes as $class)
                             <tr>
+                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->id }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->name }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->numeric_name }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->teacher->name }}</span></td>
@@ -85,7 +87,7 @@
                                         <option value="" disabled>Select Teacher</option>
                                         @foreach ($teachers as $teacher)
                                             <option value="{{ $teacher->id }}" {{ $class->teacher_id == $teacher->id ? 'selected' : '' }}>
-                                                {{ $teacher->name }}
+                                                {{ $teacher->staff->name }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -151,7 +153,7 @@
                                 <select class="form-select" id="teacher_id" name="teacher_id" required>
                                     <option value="" selected disabled>Select Teacher</option>
                                     @foreach ($teachers as $teacher)
-                                        <option value="{{ $teacher->id }}">{{ $teacher->name }}</option>
+                                        <option value="{{ $teacher->id }}">{{ $teacher->staff->name }}</option>
                                     @endforeach
                                 </select>
                             </div>

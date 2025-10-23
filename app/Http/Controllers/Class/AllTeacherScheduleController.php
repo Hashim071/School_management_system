@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Class;
 
-use App\Http\Controllers\Controller;
-use App\Models\Schedule;
-use App\Models\Teacher;
-use App\Models\ManageClass;
+use App\Models\Staff;
 use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\Schedule;
+use App\Models\ManageClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
 
-class ScheduleController extends Controller
+class AllTeacherScheduleController extends Controller
 {
     public function index(Request $request)
     {
@@ -20,10 +22,10 @@ class ScheduleController extends Controller
 
         $selectedTeacher = null;
         if ($request->has('teacher_id')) {
-            $selectedTeacher = \App\Models\Staff::with('teacher')->find($request->teacher_id);
+            $selectedTeacher = Staff::with('teacher')->find($request->teacher_id);
         }
 
-        return view('class.schedule', compact('schedules', 'teachers', 'classes', 'subjects', 'selectedTeacher'));
+        return view('class.teacher_schedule', compact('schedules', 'teachers', 'classes', 'subjects', 'selectedTeacher'));
     }
 
 
@@ -125,37 +127,49 @@ class ScheduleController extends Controller
 
     public function getSchedule($classId, $teacherId)
     {
-        $schedules = Schedule::where('class_id', $classId)
-            ->where('teacher_id', $teacherId)
-            ->with(['teacher.staff', 'manageClass', 'subject'])
-            ->get();
+        try {
+            $schedules = Schedule::where('class_id', $classId)
+                ->where('teacher_id', $teacherId)
+                ->with(['teacher.staff', 'manageClass', 'subject'])
+                ->get();
 
-        return response()->json($schedules->map(function ($schedule) {
-            return [
-                'teacher_name' => $schedule->teacher->staff->name ?? 'No Teacher Assigned',  // Safeguard for missing teacher
-                'class_name' => $schedule->manageClass->name,
-                'subject_name' => $schedule->subject->name,
-                'timings' => $schedule->timings,
-                'day' => $schedule->day,
-            ];
-        }));
+            return response()->json($schedules->map(function ($s) {
+                return [
+                    'teacher_name' => data_get($s, 'teacher.staff.name', 'Unnamed'),
+                    'class_name'   => data_get($s, 'manageClass.name', '—'),
+                    'subject_name' => data_get($s, 'subject.name', '—'),
+                    'timings'      => $s->timings ?? trim(($s->start_time ?? '') . ' - ' . ($s->end_time ?? '')),
+                    'day'          => $s->day ?? '—',
+                ];
+            }));
+        } catch (\Throwable $e) {
+            Log::error('getSchedule failed', ['classId' => $classId, 'teacherId' => $teacherId, 'err' => $e->getMessage()]);
+            return response()->json(['error' => 'server_error'], 500);
+        }
     }
-
     public function getScheduleByTeacher($teacherId)
     {
-        $schedules = Schedule::where('teacher_id', $teacherId)
-            ->with(['teacher.staff', 'manageClass', 'subject']) // include 'teacher.staff'
-            ->get();
+        try {
+            $schedules = Schedule::where('teacher_id', $teacherId)
+                ->with(['teacher.staff', 'manageClass', 'subject'])
+                ->get();
 
-        return response()->json($schedules->map(function ($schedule) {
-            return [
-                'teacher_name' => $schedule->teacher->staff->name ?? 'Unnamed',
-                'class_name' => $schedule->manageClass->name,
-                'subject_name' => $schedule->subject->name,
-                'timings' => $schedule->timings,
-                'day' => $schedule->day,
-            ];
-        }));
+            return response()->json($schedules->map(function ($s) {
+                return [
+                    'teacher_name' => optional(optional($s->teacher)->staff)->name ?? 'Unnamed',
+                    'class_name'   => optional($s->manageClass)->name ?? '—',
+                    'subject_name' => optional($s->subject)->name ?? '—',
+                    'timings'      => $s->timings ?? (($s->start_time ?? '') . ' - ' . ($s->end_time ?? '')),
+                    'day'          => $s->day ?? '—',
+                ];
+            }));
+        } catch (\Throwable $e) {
+            Log::error('getScheduleByTeacher failed', [
+                'teacherId' => $teacherId,
+                'error'     => $e->getMessage()
+            ]);
+            return response()->json(['error' => 'server_error'], 500);
+        }
     }
 
     public function checkScheduleClash(Request $request)
@@ -182,7 +196,6 @@ class ScheduleController extends Controller
 
         return response()->json(['clash' => $clash]);
     }
-
     public function destroy(Schedule $schedule)
     {
         $schedule->delete();

@@ -9696,11 +9696,13 @@ button:focus {
 
 .auth-left {
     width: 55%;
+
 }
 
 @media screen and (max-width: 1199px) {
     .auth-left {
         width: 50%;
+
     }
 }
 

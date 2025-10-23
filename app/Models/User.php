@@ -53,14 +53,22 @@ class User extends Authenticatable
         return $this->hasOne(Staff::class); // Assuming each user has one associated staff record
     }
 
-    // In User model (User.php)
+    // User.php
+    public function admitStudent()
+    {
+        return $this->hasOne(AdmitStudent::class, 'user_id');
+    }
+
+    // AdmitStudent.php
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+
     // In User model
-public function admitStudent()
-{
-    // You can define a custom foreign key if necessary.
-    return $this->hasOne(AdmitStudent::class, 'id', 'admit_student_id');
-}
-
-
-
+    public function teacher()
+    {
+        return $this->hasOne(Teacher::class);  // Assuming there's a one-to-one relationship between User and Teacher
+    }
 }

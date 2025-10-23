@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('student_attendance', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained('admit_students')->onDelete('cascade');
-            $table->foreignId('class_id')->constrained('manage_classes')->onDelete('cascade');
+            $table->foreignId('schedule_id')->constrained('schedules')->onDelete('cascade'); // ✅ correct link
             $table->date('date');
             $table->enum('status', ['present', 'late', 'absent'])->default('absent');
             $table->string('email')->nullable();

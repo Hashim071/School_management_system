@@ -13,7 +13,7 @@ class StudentAttendance extends Model
 
     protected $fillable = [
         'student_id',
-        'class_id',
+        'schedule_id',  // ✅ updated
         'date',
         'status',
         'email',
@@ -23,11 +23,11 @@ class StudentAttendance extends Model
 
     public function student()
     {
-        return $this->belongsTo(AdmitStudent::class);
+        return $this->belongsTo(AdmitStudent::class, 'student_id');
     }
 
-    public function class()
+    public function schedule()
     {
-        return $this->belongsTo(ManageClass::class);
+        return $this->belongsTo(Schedule::class, 'schedule_id'); // ✅ updated
     }
 }

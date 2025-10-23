@@ -14,6 +14,7 @@
             </script>
         @endif
 
+        
         <div class="breadcrumb-with-buttons mb-24 flex-between flex-wrap gap-8">
             <div class="breadcrumb mb-24">
                 <ul class="flex-align gap-4">
@@ -23,13 +24,8 @@
                     <li><span class="text-main-600 fw-normal text-15">Manage Schedule</span></li>
                 </ul>
             </div>
-            <div class="flex-align gap-8 flex-wrap">
-                <button type="button" class="btn btn-main text-sm btn-sm px-24 py-12 d-flex align-items-center gap-8"
-                    data-bs-toggle="modal" data-bs-target="#addScheduleModal">
-                    Add New Schedule
-                </button>
-            </div>
         </div>
+
 
         <div class="card overflow-hidden">
             <div class="card-body p-0 overflow-x-auto">
@@ -59,28 +55,15 @@
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->timings }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->day }}</span></td>
                                 <td>
-                                    <!-- Edit Button - Opens Edit Modal -->
-                                    <button type="button"
-                                        class="bg-main-50 text-main-600 py-2 px-14 rounded-pill hover-bg-main-600 hover-text-white"
-                                        data-bs-toggle="modal" data-bs-target="#editScheduleModal{{ $schedule->id }}">
-                                        Edit
-                                    </button>
 
-                                    <!-- Delete Button - Opens Delete Modal -->
-                                    <button type="button"
-                                        class="bg-danger-50 text-danger-600 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white"
-                                        data-bs-toggle="modal" data-bs-target="#deleteScheduleModal{{ $schedule->id }}">
-                                        Delete
-                                    </button>
                                     <!-- View Button - Opens View Modal -->
                                     <button type="button"
                                         class="bg-success-50 text-gray-300 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white"
                                         data-bs-toggle="modal" data-bs-target="#viewScheduleModal"
-                                        onclick="fetchScheduleDirect({{ $schedule->teacher->id }})", '{{ $schedule->teacher->staff->name }}'
-                                        , '{{ $schedule->manageClass->name }}' , '{{ $schedule->subject->name }}'
-                                        , '{{ $schedule->timings }}' , '{{ $schedule->day }}' )">
+                                        onclick="fetchScheduleDirect({{ $schedule->teacher->id }})">
                                         View
                                     </button>
+
 
                                 </td>
                             </tr>
@@ -99,61 +82,6 @@
                 {{ session('error') }}
             </div>
         @endif
-
-        <!-- Add Schedule Modal -->
-        <div class="modal fade" id="addScheduleModal" tabindex="-1" aria-labelledby="addScheduleModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Add New Schedule</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <form action="{{ route('teachers.schedules.store') }}" method="POST" id="scheduleForm">
-                        @csrf
-                        <div class="modal-body">
-                            <!-- Class Selection -->
-                            <div class="row">
-                                <div class="col-md-12 mb-3">
-                                    <label for="class_id" class="form-label">Class</label>
-                                    <select class="form-select" id="class_id" name="class_id" required>
-                                        <option value="" selected disabled>Select Class</option>
-                                        @foreach ($classes as $class)
-                                            <option value="{{ $class->id }}">{{ $class->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Subject and Teacher Details -->
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <h6>Subjects & Schedule</h6>
-                                    <div id="subjectsContainer" class="table-responsive">
-                                        <table class="table table-bordered mt-3">
-                                            <thead>
-                                                <tr>
-                                                    <th>Subject</th>
-                                                    <th>Teacher</th>
-                                                    <th>Time</th>
-                                                    {{-- <th>End Time</th> --}}
-                                                    <th>Days</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="scheduleBody"></tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-main">Add Schedule</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
 
         <!-- View Schedule Modal -->
         <div class="modal fade" id="viewScheduleModal" tabindex="-1" aria-labelledby="viewScheduleModalLabel"
@@ -214,68 +142,25 @@
             </div>
         </div>
 
-        <script>
-            data.subjects.forEach(subject => {
-                let row = document.createElement('tr');
-                // ... generate row HTML ...
-                tbody.appendChild(row);
-
-                // BIND clash check
-                const teacherSelect = row.querySelector('select[name="teachers[]"]');
-                const startTimeSelect = row.querySelector('select[name="start_time[]"]');
-
-                [teacherSelect, startTimeSelect].forEach(input => {
-                    input.addEventListener('change', () => {
-                        const teacherId = teacherSelect.value;
-                        const startTime = startTimeSelect.value;
-                        const endTime = row.querySelector('input[name="end_time[]"]').value;
-                        const checkedDays = Array.from(row.querySelectorAll(
-                                'input[type="checkbox"]:checked'))
-                            .map(dayCheckbox => dayCheckbox.value);
-
-                        if (teacherId && startTime && endTime && checkedDays.length > 0) {
-                            fetch('/check-schedule-clash', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': document.querySelector(
-                                            'meta[name="csrf-token"]').getAttribute('content'),
-                                    },
-                                    body: JSON.stringify({
-                                        teacher_id: teacherId,
-                                        start_time: startTime,
-                                        end_time: endTime,
-                                        days: checkedDays
-                                    })
-                                })
-                                .then(res => res.json())
-                                .then(data => {
-                                    if (data.clash) {
-                                        toastr.warning(
-                                            '⚠️ This teacher already has a class during this time on selected days!'
-                                        );
-                                    }
-                                });
-                        }
-                    });
-                });
-            });
-        </script>
 
         <script>
             function fetchScheduleDirect(teacherId) {
-                document.getElementById('viewTeacherSelect').value = teacherId;
-                document.getElementById('viewClassSelect').value = '';
+                // Clear previous data
+                const tableBody = document.getElementById('scheduleTableBody');
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
+
+                // Fetch schedule data for the selected teacher
                 fetch(`/get-schedule-teacher/${teacherId}`)
                     .then(response => response.json())
                     .then(data => {
-                        let tableBody = document.getElementById('scheduleTableBody');
+                        // Empty the table body before adding new rows
                         tableBody.innerHTML = '';
 
-                        if (data.length === 0) {
-                            tableBody.innerHTML =
-                                `<tr><td colspan="5" class="text-center">No schedule found for this teacher.</td></tr>`;
+                        // Check if the response has an error
+                        if (data.error) {
+                            tableBody.innerHTML = `<tr><td colspan="5" class="text-center">${data.error}</td></tr>`;
                         } else {
+                            // Loop through the data and create rows for each schedule entry
                             data.forEach(schedule => {
                                 tableBody.innerHTML += `
                         <tr>
@@ -284,131 +169,62 @@
                             <td>${schedule.subject_name}</td>
                             <td>${schedule.timings}</td>
                             <td>${schedule.day}</td>
-                        </tr>`;
+                        </tr>
+                    `;
                             });
                         }
+                    })
+                    .catch(error => {
+                        tableBody.innerHTML =
+                            `<tr><td colspan="5" class="text-center">Error loading schedule data.</td></tr>`;
+                        console.error('Error fetching schedule:', error);
                     });
             }
         </script>
 
         <script>
             function printSchedule() {
-                let content = document.getElementById('scheduleTable').outerHTML;
-                let original = document.body.innerHTML;
-                document.body.innerHTML = `
-            <html><head><title>Schedule</title>
-            <style>table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #333; padding: 10px; }</style>
-            </head><body>${content}</body></html>`;
-                window.print();
-                document.body.innerHTML = original;
-            }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                document.getElementById('class_id').addEventListener('change', function() {
-                    let classId = this.value;
-                    let tbody = document.getElementById('scheduleBody');
-                    tbody.innerHTML = '';
-
-                    if (classId) {
-                        fetch('/get-subjects-teachers/' + classId)
-                            .then(res => res.json())
-                            .then(data => {
-                                data.subjects.forEach(subject => {
-                                    let row = document.createElement('tr');
-                                    let days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-                                    let dayHTML = days.map(day => `
-                                <div class="form-check me-2">
-                                    <input class="form-check-input" type="checkbox" name="days[${subject.id}][]" value="${day}">
-                                    <label class="form-check-label">${day}</label>
-                                </div>`).join('');
-
-                                    row.innerHTML = `
-                                <td>
-                                    <input type="text" class="form-control" value="${subject.name}" readonly>
-                                    <input type="hidden" name="subjects[]" value="${subject.id}">
-                                </td>
-                                <td>
-                                    <select class="form-select" name="teachers[]" required>
-                                        <option value="" disabled selected>Select Teacher</option>
-                                        ${data.teachers.map(teacher => `<option value="${teacher.id}">${teacher.staff_name}</option>`).join('')}
-                                    </select>
-                                </td>
-                                <td><select class="form-select time-slot" name="start_time[]" required>
-                                    <option value="" disabled selected>Select Time</option>
-                                    @php
-                                        $start = strtotime('08:00');
-                                        $end = strtotime('13:00'); // last slot is 1pm to 2pm
-                                    @endphp
-                                    @for ($time = $start; $time <= $end; $time += 3600)
-                                        <option value="{{ date('H:i', $time) }}">{{ date('g:i A', $time) }} - {{ date('g:i A', $time + 3600) }}</option>
-                                    @endfor
-                                </select>
-                                <input type="hidden" class="end-time" name="end_time[]" />
-                                </td>
-                                <td><div class="d-flex flex-wrap">${dayHTML}</div></td>
-                            `;
-                                    tbody.appendChild(row);
-                                });
-                            });
-                    }
-                });
-
-            });
-        </script>
-
-        <script>
-            document.addEventListener('change', function(e) {
-                if (e.target.classList.contains('time-slot')) {
-                    const selected = e.target.value;
-                    const endInput = e.target.closest('tr').querySelector('.end-time');
-                    if (selected) {
-                        const [hour, minute] = selected.split(':');
-                        const date = new Date();
-                        date.setHours(+hour + 1, +minute);
-                        const endFormatted = date.toTimeString().substring(0, 5);
-                        endInput.value = endFormatted;
-                    }
-                }
-            });
-        </script>
-
-        <script>
-            row.querySelectorAll('select[name="teachers[]"], select[name="start_time[]"]').forEach(input => {
-                input.addEventListener('change', () => {
-                    const teacherId = row.querySelector('select[name="teachers[]"]').value;
-                    const startTime = row.querySelector('select[name="start_time[]"]').value;
-                    const endTime = row.querySelector('input[name="end_time[]"]').value;
-                    const checkedDays = Array.from(row.querySelectorAll('input[type="checkbox"]:checked'))
-                        .map(dayCheckbox => dayCheckbox.value);
-
-                    if (teacherId && startTime && endTime && checkedDays.length > 0) {
-                        fetch('/check-schedule-clash', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                        .getAttribute('content'),
-                                },
-                                body: JSON.stringify({
-                                    teacher_id: teacherId,
-                                    start_time: startTime,
-                                    end_time: endTime,
-                                    days: checkedDays
-                                })
-                            })
-                            .then(res => res.json())
-                            .then(data => {
-                                if (data.clash) {
-                                    toastr.warning(
-                                        '⚠️ This teacher already has a class during this time on selected days!'
-                                    );
+                // Get the modal content
+                const modalContent = document.getElementById('viewScheduleModal').querySelector('.modal-body').innerHTML;
+                const printWindow = window.open('', '_blank');
+                printWindow.document.open();
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Schedule</title>
+                            <style>
+                                body {
+                                    font-family: Arial, sans-serif;
+                                    margin: 0;
+                                    padding: 20px;
                                 }
-                            });
-                    }
-                });
-            });
+                                table {
+                                    width: 100%;
+                                    border-collapse: collapse;
+                                }
+                                th, td {
+                                    border: 1px solid #ccc;
+                                    padding: 8px;
+                                    text-align: left;
+                                }
+                                th {
+                                    background-color: #f2f2f2;
+                                }
+                                .modal-header {
+                                    display: none;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <h2>Schedule</h2>
+                            ${modalContent} <!-- Insert the modal content here -->
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            }
         </script>
-
 
     </div>
 @endsection

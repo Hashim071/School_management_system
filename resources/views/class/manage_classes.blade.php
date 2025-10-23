@@ -39,7 +39,7 @@
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->id }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->name }}</span></td>
                                 <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->numeric_name }}</span></td>
-                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->teacher->name }}</span></td>
+                                <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $class->teacher->staff->name }}</span></td>
 
                                 <td>
                                     <!-- Edit Button - Opens Edit Modal -->

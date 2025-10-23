@@ -3,15 +3,17 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\User; // Import User model
+use App\Models\User;
 use App\Models\Staff;
 use App\Models\Accountant;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class AccountantSeeder extends Seeder
 {
     public function run()
     {
+        // Define accountants to seed
         $accountants = [
             [
                 'name' => 'David Miller',
@@ -26,7 +28,7 @@ class AccountantSeeder extends Seeder
                 'certification' => 'CPA',
                 'specialization' => 'Financial Accounting',
                 'experience_years' => 12,
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
             ],
             [
                 'name' => 'Sophia Lee',
@@ -41,7 +43,7 @@ class AccountantSeeder extends Seeder
                 'certification' => 'ACCA',
                 'specialization' => 'Audit',
                 'experience_years' => 7,
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
             ],
             [
                 'name' => 'Michael Brown',
@@ -56,7 +58,7 @@ class AccountantSeeder extends Seeder
                 'certification' => 'CMA',
                 'specialization' => 'Management Accounting',
                 'experience_years' => 9,
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
             ],
             [
                 'name' => 'Emma Wilson',
@@ -71,41 +73,50 @@ class AccountantSeeder extends Seeder
                 'certification' => 'CPA',
                 'specialization' => 'Taxation',
                 'experience_years' => 5,
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
             ],
         ];
 
-        foreach ($accountants as $accountantData) {
-            // Create the User first and associate the role
-            $user = User::create([
-                'name' => $accountantData['name'],
-                'email' => $accountantData['email'],
-                'password' => Hash::make($accountantData['password']),
-                'role' => 'staff',
-            ]);
+        DB::beginTransaction();
 
-            // Create staff entry linked to the created user
-            $staff = Staff::create([
-                'user_id' => $user->id,  // Link user to staff
-                'staff_type' => 'accountant', // Set staff type to 'accountant'
-                'name' => $accountantData['name'],
-                'email' => $accountantData['email'],
-                'phone' => $accountantData['phone'],
-                'birthday' => $accountantData['birthday'],
-                'gender' => $accountantData['gender'],
-                'address' => $accountantData['address'],
-                'salary' => $accountantData['salary'],
-                'joining_date' => $accountantData['joining_date'],
-                'status' => $accountantData['status']
-            ]);
+        try {
+            foreach ($accountants as $accountantData) {
+                // Create the user record for the accountant
+                $accountantUser = User::create([
+                    'name' => $accountantData['name'],
+                    'email' => $accountantData['email'],
+                    'password' => $accountantData['password'],
+                    'role' => 'staff', // Role as 'staff' for accountants
+                ]);
 
-            // Create accountant entry linked to staff
-            Accountant::create([
-                'staff_id' => $staff->id,
-                'certification' => $accountantData['certification'],
-                'specialization' => $accountantData['specialization'],
-                'experience_years' => $accountantData['experience_years'],
-            ]);
+                // Create the staff entry for the accountant
+                $staff = Staff::create([
+                    'user_id' => $accountantUser->id,
+                    'staff_type' => 'accountant', // Set staff type to 'accountant'
+                    'name' => $accountantData['name'],
+                    'email' => $accountantData['email'],
+                    'phone' => $accountantData['phone'],
+                    'birthday' => $accountantData['birthday'],
+                    'gender' => $accountantData['gender'],
+                    'address' => $accountantData['address'],
+                    'salary' => $accountantData['salary'],
+                    'joining_date' => $accountantData['joining_date'],
+                    'status' => $accountantData['status'],
+                ]);
+
+                // Create the accountant entry and link it to staff
+                Accountant::create([
+                    'staff_id' => $staff->id,
+                    'certification' => $accountantData['certification'],
+                    'specialization' => $accountantData['specialization'],
+                    'experience_years' => $accountantData['experience_years'],
+                ]);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            throw $e;
         }
     }
 }

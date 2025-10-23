@@ -9,6 +9,7 @@ return new class extends Migration {
     {
         Schema::create('teachers', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('staff_id')->constrained('staff')->onDelete('cascade');
             // Teacher-specific attributes
             $table->string('subject_specialization')->nullable();
@@ -22,3 +23,4 @@ return new class extends Migration {
         Schema::dropIfExists('teachers');
     }
 };
+

@@ -26,14 +26,6 @@ class UserSeeder extends Seeder
             'role' => 'owner',
         ]);
 
-        // Seeding the Staff User (e.g., Teacher, Accountant)
-        $staffUser = User::create([
-            'name' => 'John Staff',
-            'email' => 'staff@example.com',
-            'password' => Hash::make('password'),
-            'role' => 'staff',
-        ]);
-
         // Seeding the Student User
         User::create([
             'name' => 'Student User',
@@ -42,13 +34,7 @@ class UserSeeder extends Seeder
             'role' => 'student',
         ]);
 
-        // Seeding Teacher User with specific attributes
-        $teacherUser = User::create([
-            'name' => 'Teacher John Doe',
-            'email' => 'teacher@example.com',
-            'password' => Hash::make('password123'),
-            'role' => 'staff', // Role assigned as 'staff' (you can adjust this role logic)
-        ]);
+
 
     }
 }

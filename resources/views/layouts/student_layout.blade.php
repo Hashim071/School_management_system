@@ -112,6 +112,16 @@
                                         Section </a>
                                 </li>
 
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{route('admitstudents.assignments.index')}}" class="sidebar-submenu__link">
+                                        Assignments </a>
+                                </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{route('admitstudent.submissions.index')}}" class="sidebar-submenu__link">
+                                        Submission </a>
+                                </li>
                             </ul>
                         </li>
 
@@ -132,7 +142,7 @@
                             </a>
                             <ul class="sidebar-submenu">
                                 <li class="sidebar-submenu__item">
-                                    <a href=""
+                                    <a href="{{route('student_attendance.index')}}"
                                         class="sidebar-submenu__link">
                                         Student Attendance </a>
                                 </li>

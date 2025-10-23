@@ -5,10 +5,17 @@
         <!-- Breadcrumb Start -->
         <div class="breadcrumb mb-24">
             <ul class="flex-align gap-4">
-                <li><a href="{{ route('teachers.dashboard') }}"
-                        class="text-gray-200 fw-normal text-15 hover-text-main-600">Home</a></li>
-                <li><span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span></li>
-                <li><span class="text-main-600 fw-normal text-15">Daily Attendance</span></li>
+                <li>
+                    <a href="{{ route('teachers.dashboard') }}" class="text-gray-200 fw-normal text-15 hover-text-main-600">
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <span class="text-gray-500 fw-normal d-flex"><i class="ph ph-caret-right"></i></span>
+                </li>
+                <li>
+                    <span class="text-main-600 fw-normal text-15">Daily Attendance</span>
+                </li>
             </ul>
         </div>
         <!-- Breadcrumb End -->
@@ -20,19 +27,20 @@
                     <div class="search-input">
                         <label for="date" class="text-gray-600 text-13">Select Date:</label>
                         <input type="date" class="form-control form-select h6 rounded-4 mb-0 py-6 px-8" name="date"
-                            required>
+                            value="{{ old('date', $date ?? '') }}" required>
                     </div>
 
                     <div class="search-input">
-                        <label for="class_id" class="text-gray-600 text-13">Select Class:</label>
+                        <label for="class_id" class="text-gray-600 text-13">Select Class & Subject:</label>
                         <select class="form-control form-select h6 rounded-4 mb-0 py-6 px-8" name="class_id" required>
-                            <option value="">Select Class</option>
-                            @foreach ($classes as $class)
-                                <option value="{{ $class->id }}" @if ($class->id == old('class_id', $classId)) selected @endif>
-                                    {{ $class->name }}</option>
+                            <option value="">Select</option>
+                            @foreach ($schedules as $schedule)
+                                <option value="{{ $schedule->class->id }}"
+                                    @if ($schedule->class->id == old('class_id', $classId)) selected @endif>
+                                    {{ $schedule->class->name }} - {{ $schedule->subject->name }}
+                                </option>
                             @endforeach
                         </select>
-
                     </div>
 
                     <div class="search-input">
@@ -43,11 +51,13 @@
         </div>
         <!-- Attendance Form End -->
 
-        <!-- If students are available for the selected date and class -->
-        @if (isset($students))
+        <!-- If students are available -->
+        @if (isset($students) && $students->count())
             <form action="{{ route('teachers.student_attendance.store') }}" method="POST">
                 @csrf
                 <input type="hidden" name="class_id" value="{{ $classId }}">
+                <input type="hidden" name="schedule_id" value="{{ $selectedSchedule->id }}">
+
                 <input type="hidden" name="date" value="{{ $date }}">
 
                 <div class="card mt-24">
@@ -66,10 +76,13 @@
                                 @foreach ($students as $student)
                                     <tr>
                                         <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->name }}</span></td>
-                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->email }}</span></td> <!-- Display email -->
-                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->phone_number }}</span></td> <!-- Display phone number -->
-                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->roll_no }}</span></td> <!-- Display roll number -->
-                                        <td><span class="h6 mb-0 fw-medium text-gray-300">
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->email }}</span></td>
+                                        <td><span
+                                                class="h6 mb-0 fw-medium text-gray-300">{{ $student->phone_number }}</span>
+                                        </td>
+                                        <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $student->roll_no }}</span>
+                                        </td>
+                                        <td>
                                             <label>
                                                 <input type="radio" name="attendance[{{ $loop->index }}][status]"
                                                     value="present" @if (isset($attendanceStatus[$student->id]) && $attendanceStatus[$student->id] == 'present') checked @endif>
@@ -82,7 +95,7 @@
                                             </label>
                                             <input type="hidden" name="attendance[{{ $loop->index }}][student_id]"
                                                 value="{{ $student->id }}">
-                                        </span></td>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -90,13 +103,11 @@
                         <button type="submit" class="btn btn-primary rounded-pill py-9 w-100">Save Attendance</button>
                     </div>
                 </div>
-
             </form>
         @endif
 
-
-        <!-- Display Attendance Data Below -->
-        @if (isset($attendance))
+        <!-- Display Attendance Data -->
+        @if (isset($attendance) && $attendance->count())
             <div class="card mt-24">
                 <div class="card-body">
                     <h4>Attendance Details for {{ $date }}</h4>
@@ -114,10 +125,15 @@
                             @foreach ($attendance as $att)
                                 <tr>
                                     <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->name }}</span></td>
-                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->email }}</span></td> <!-- Display email -->
-                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->phone_number }}</span></td> <!-- Display phone number -->
-                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->roll_no }}</span></td> <!-- Display roll number -->
-                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ ucfirst($att->status) }}</span></td> <!-- Display status -->
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->email }}</span>
+                                    </td>
+                                    <td><span
+                                            class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->phone_number }}</span>
+                                    </td>
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ $att->student->roll_no }}</span>
+                                    </td>
+                                    <td><span class="h6 mb-0 fw-medium text-gray-300">{{ ucfirst($att->status) }}</span>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -125,6 +141,5 @@
                 </div>
             </div>
         @endif
-
     </div>
 @endsection

@@ -74,9 +74,6 @@
                                 <!-- Options will be loaded dynamically based on selected class -->
                             </select>
                         </div>
-
-
-
                     </div>
 
                     <div class="modal-footer">
@@ -130,17 +127,18 @@
                                             class="h6 mb-0 fw-medium text-gray-300">{{ $schedule->schedule->timings }}</span>
                                     </td>
                                     <td>
-                                        <!-- Edit Button - Opens Edit Modal -->
+                                        <!-- Edit Button -->
                                         <button type="button"
                                             class="bg-main-50 text-main-600 py-2 px-14 rounded-pill hover-bg-main-600 hover-text-white"
-                                            data-bs-toggle="modal" data-bs-target="#editScheduleModal">
+                                            data-bs-toggle="modal" data-bs-target="#editScheduleModal{{ $schedule->id }}">
                                             Edit
                                         </button>
 
-                                        <!-- Delete Button - Opens Delete Modal -->
+                                        <!-- Delete Button -->
                                         <button type="button"
                                             class="bg-danger-50 text-danger-600 py-2 px-14 rounded-pill hover-bg-danger-600 hover-text-white"
-                                            data-bs-toggle="modal" data-bs-target="#deleteScheduleModal">
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteScheduleModal{{ $schedule->id }}">
                                             Delete
                                         </button>
 
@@ -152,7 +150,116 @@
                                             View
                                         </button>
 
+
                                     </td>
+                                    <!-- Edit Modal -->
+                                    <div class="modal fade" id="editScheduleModal{{ $schedule->id }}" tabindex="-1"
+                                        aria-labelledby="editScheduleModalLabel{{ $schedule->id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <form action="{{ route('student_schedule.update', $schedule->id) }}"
+                                                    method="POST">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title text-white"
+                                                            id="editScheduleModalLabel{{ $schedule->id }}">
+                                                            Edit Schedule
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                            aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <!-- Class -->
+                                                        <!-- Class (Disabled) -->
+                                                        <div class="form-group">
+                                                            <label>Class</label>
+                                                            <select class="form-control" disabled>
+                                                                <option>{{ $schedule->manageClass->name }}</option>
+                                                            </select>
+                                                            <input type="hidden" name="class_id"
+                                                                value="{{ $schedule->class_id }}">
+                                                        </div>
+
+                                                        <!-- Student (Disabled) -->
+                                                        <div class="form-group">
+                                                            <label>Student</label>
+                                                            <select class="form-control" disabled>
+                                                                <option>{{ $schedule->student->name }}</option>
+                                                            </select>
+                                                            <input type="hidden" name="student_id"
+                                                                value="{{ $schedule->student_id }}">
+                                                        </div>
+
+
+                                                        <!-- Section -->
+                                                        <div class="form-group">
+                                                            <label>Section</label>
+                                                            <select name="section_id" class="form-control" required>
+                                                                @foreach ($sections->where('class_id', $schedule->class_id) as $section)
+                                                                    <option value="{{ $section->id }}"
+                                                                        {{ $schedule->section_id == $section->id ? 'selected' : '' }}>
+                                                                        {{ $section->name }}
+                                                                    </option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+                                                        <!-- Schedule -->
+                                                        <div class="form-group">
+                                                            <label>Schedule</label>
+                                                            <select name="schedule_id" class="form-control" required>
+                                                                @foreach ($schedules->where('class_id', $schedule->class_id) as $sch)
+                                                                    <option value="{{ $sch->id }}"
+                                                                        {{ $schedule->schedule_id == $sch->id ? 'selected' : '' }}>
+                                                                        {{ $sch->subject->name }} -
+                                                                        {{ $sch->teacher->staff->name ?? 'N/A' }}
+                                                                        ({{ $sch->timings }})
+                                                                    </option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary"
+                                                            data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-primary">Save
+                                                            Changes</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Delete Modal (Unique for each schedule) -->
+                                    <div class="modal fade" id="deleteScheduleModal{{ $schedule->id }}" tabindex="-1"
+                                        aria-labelledby="deleteScheduleModalLabel{{ $schedule->id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title text-white"
+                                                        id="deleteScheduleModalLabel{{ $schedule->id }}">
+                                                        Delete Schedule
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to delete this schedule?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <form action="{{ route('student_schedule.destroy', $schedule->id) }}"
+                                                        method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="button" class="btn btn-secondary"
+                                                            data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -161,73 +268,6 @@
             </div>
         </div>
 
-    </div>
-
-    <!-- Edit Modal -->
-    <div class="modal fade" id="editScheduleModal" tabindex="-1" aria-labelledby="editScheduleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form id="editScheduleForm">
-                    @csrf
-                    <div class="modal-header">
-                        <h5 class="modal-title text-white" id="editScheduleModalLabel">Edit Schedule</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <!-- Form fields for editing -->
-                        <div class="form-group">
-                            <label for="editClass">Class</label>
-                            <select id="editClass" class="form-control">
-                                @foreach ($classes as $class)
-                                    <option value="{{ $class->id }}">{{ $class->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editSection">Section</label>
-                            <select id="editSection" class="form-control">
-                                @foreach ($sections as $section)
-                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editTimings">Timings</label>
-                            <input type="text" class="form-control" id="editTimings">
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Delete Modal -->
-    <div class="modal fade" id="deleteScheduleModal" tabindex="-1" aria-labelledby="deleteScheduleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title text-white" id="deleteScheduleModalLabel">Delete Schedule</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    Are you sure you want to delete this schedule?
-                </div>
-                <div class="modal-footer">
-                    <form action="" method="POST" id="deleteScheduleForm">
-                        @csrf
-                        @method('DELETE')
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger">Delete</button>
-                    </form>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- View Schedule Modal Student -->

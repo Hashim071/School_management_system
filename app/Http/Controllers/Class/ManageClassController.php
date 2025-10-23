@@ -4,10 +4,11 @@
 
 namespace App\Http\Controllers\Class;
 
-use App\Http\Controllers\Controller;
-use App\Models\ManageClass;
 use App\Models\Teacher;
+use App\Models\ManageClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
 
 class ManageClassController extends Controller
 {
@@ -15,24 +16,20 @@ class ManageClassController extends Controller
     public function index()
     {
         // Fetch classes and teachers
-        $classes = ManageClass::with('teacher')->paginate(10); // Paginate and load teacher information
-        $teachers = Teacher::all(); // Get all teachers for the dropdown
-        return view('class.manage_classes', compact('classes', 'teachers')); // Pass both to the view
+        $classes = ManageClass::with('teacher')->paginate(10);
+        $teachers = Teacher::all();
+        return view('class.manage_classes', compact('classes', 'teachers'));
     }
-
-    // Store a newly created class
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
             'numeric_name' => 'required|integer',
-            'teacher_id' => 'required|exists:teachers,id', // Validate that teacher exists
+            'teacher_id' => 'required|exists:teachers,id',
         ]);
 
         $class = ManageClass::create($request->all());
-
-        // Debugging: Check if data is inserted
-        \Log::info('New class added:', $class->toArray());
+        Log::info('New class added:', $class->toArray());
 
         return redirect()->route('classes.index')->with('success', 'Class added successfully');
     }

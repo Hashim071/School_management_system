@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Database\Seeder;
+use App\Models\User;
 use App\Models\Staff;
 use App\Models\Teacher;
-use App\Models\User;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class TeacherSeeder extends Seeder
 {
@@ -20,6 +20,7 @@ class TeacherSeeder extends Seeder
             throw new \Exception("Admin user not found! Please ensure the admin user is created before seeding teachers.");
         }
 
+        // Define teachers to seed
         $teachers = [
             [
                 'name' => 'Ali Hassan',
@@ -34,7 +35,7 @@ class TeacherSeeder extends Seeder
                 'image' => 'assets/images/logo/ali_hassan.jpeg',
                 'subject_specialization' => 'English Literature',
                 'experience_years' => 12,
-                'password' => Hash::make('ali12345')
+                'password' => Hash::make('ali12345'),
             ],
             [
                 'name' => 'Sara Khan',
@@ -49,7 +50,7 @@ class TeacherSeeder extends Seeder
                 'image' => 'images/teachers/sara_khan.jpg',
                 'subject_specialization' => 'Biology',
                 'experience_years' => 9,
-                'password' => Hash::make('sara6789')
+                'password' => Hash::make('sara6789'),
             ],
             [
                 'name' => 'Omar Riaz',
@@ -64,37 +65,7 @@ class TeacherSeeder extends Seeder
                 'image' => 'images/teachers/omar_riaz.jpg',
                 'subject_specialization' => 'Physics',
                 'experience_years' => 7,
-                'password' => Hash::make('omar2023')
-            ],
-            [
-                'name' => 'Ayesha Siddiqui',
-                'email' => 'ayesha.siddiqui@example.com',
-                'phone' => '6543217890',
-                'birthday' => '1993-09-18',
-                'gender' => 'Female',
-                'address' => '90 Cedar Lane, City, Country',
-                'salary' => 53000,
-                'joining_date' => now(),
-                'status' => 'active',
-                'image' => 'images/teachers/ayesha_siddiqui.jpg',
-                'subject_specialization' => 'Chemistry',
-                'experience_years' => 6,
-                'password' => Hash::make('ayesha2023')
-            ],
-            [
-                'name' => 'Bilal Ahmed',
-                'email' => 'bilal.ahmed@example.com',
-                'phone' => '7891234560',
-                'birthday' => '1987-01-30',
-                'gender' => 'Male',
-                'address' => '34 Birch Street, City, Country',
-                'salary' => 56000,
-                'joining_date' => now(),
-                'status' => 'active',
-                'image' => 'images/teachers/bilal_ahmed.jpg',
-                'subject_specialization' => 'History',
-                'experience_years' => 11,
-                'password' => Hash::make('bilal2023')
+                'password' => Hash::make('omar2023'),
             ],
         ];
 
@@ -102,7 +73,7 @@ class TeacherSeeder extends Seeder
 
         try {
             foreach ($teachers as $teacherData) {
-                // Create the user record for the teacher first
+                // Create the user record for the teacher
                 $teacherUser = User::create([
                     'name' => $teacherData['name'],
                     'email' => $teacherData['email'],
@@ -110,7 +81,7 @@ class TeacherSeeder extends Seeder
                     'role' => 'staff', // Role as 'staff' for teachers
                 ]);
 
-                // Create the staff entry for the teacher
+                // Create the staff entry for the teacher (directly linking the teacher data)
                 $staff = Staff::create([
                     'user_id' => $teacherUser->id,
                     'staff_type' => 'teacher',
@@ -126,20 +97,20 @@ class TeacherSeeder extends Seeder
                     'image' => $teacherData['image'],
                 ]);
 
-                // Create the Teacher entry linked to the staff
+                // Create the teacher entry and link it to staff and the subject specialization
                 Teacher::create([
                     'staff_id' => $staff->id, // Link the teacher to the staff
                     'subject_specialization' => $teacherData['subject_specialization'],
-                    'experience_years' => $teacherData['experience_years']
+                    'experience_years' => $teacherData['experience_years'],
+                    'user_id' => $teacherUser->id, // Add the user_id to link the teacher
                 ]);
             }
 
-            // Commit the transaction if everything is successful
             DB::commit();
         } catch (\Exception $e) {
-            // Rollback the transaction if any error occurs
             DB::rollback();
             throw $e;
         }
     }
 }
+

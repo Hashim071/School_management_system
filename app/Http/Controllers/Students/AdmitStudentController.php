@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Students;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\AdmitStudent;
 use App\Models\ManageClass;
+use App\Models\AdmitStudent;
+use Illuminate\Http\Request;
 use App\Models\ManageSection;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 
 class AdmitStudentController extends Controller
@@ -22,7 +23,7 @@ class AdmitStudentController extends Controller
 
     public function store(Request $request)
     {
-        \Log::info('Store method called with request:', $request->all());
+        Log::info('Store method called with request:', $request->all());
 
         $request->validate([
             'name' => 'required|string|max:255',

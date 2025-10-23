@@ -8,7 +8,7 @@
     <!-- Title -->
     <title>Student Management System</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/thumbs/Logo.jpg') }}">
     <!-- Bootstrap -->
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
     <!-- file upload -->
@@ -63,7 +63,7 @@
 
             <a href="{{ route('admin.dashboard') }}"
                 class="sidebar__logo text-center p-20 position-sticky inset-block-start-0 bg-white w-100 z-1 pb-10">
-                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Logo">
+                <img src="{{ asset('assets/images/thumbs/Logo.jpg') }}" alt="Logo">
 
             </a>
 
@@ -110,6 +110,18 @@
                                 <li class="sidebar-submenu__item">
                                     <a href="{{route('student_schedule.index')}}" class="sidebar-submenu__link">
                                         <span class="icon"><i class="ph ph-calendar"></i></span> Student Schedules
+                                    </a>
+                                </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{route('assignments.index')}}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-calendar"></i></span> Assignments
+                                    </a>
+                                </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{route('submission.index')}}" class="sidebar-submenu__link">
+                                        <span class="icon"><i class="ph ph-calendar"></i></span> Submission
                                     </a>
                                 </li>
                             </ul>

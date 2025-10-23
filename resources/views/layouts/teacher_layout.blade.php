@@ -77,7 +77,7 @@
                         <li class="sidebar-menu__item">
                             <a href="{{ route('teachers.dashboard') }}" class="sidebar-menu__link">
                                 <span class="icon"><i class="ph ph-squares-four"></i></span>
-                                <span class="text">Dashboard</span>
+                                <span class="text">Teacher Dashboard</span>
                             </a>
                         </li>
 
@@ -89,28 +89,31 @@
                             </a>
                             <ul class="sidebar-submenu">
                                 <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teachers.classes.index') }}" class="sidebar-submenu__link">
-                                        All Classes </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
-                                    <a href="{{ route('teachers.sections.index') }}" class="sidebar-submenu__link">
-                                        All Sections </a>
-                                </li>
-                                <li class="sidebar-submenu__item">
                                     <a href="{{ route('teachers.schedules.index') }}" class="sidebar-submenu__link">
                                         Class Schedules </a>
                                 </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{ route('teacher.assignments.index') }}" class="sidebar-submenu__link">
+                                        Assignments </a>
+                                </li>
+
+                                <li class="sidebar-submenu__item">
+                                    <a href="{{route('teacher.submission.index')}}" class="sidebar-submenu__link">
+                                        Submissions </a>
+                                </li>
+
 
                             </ul>
                         </li>
 
                         {{-- Subjects --}}
-                        <li class="sidebar-menu__item">
+                        {{-- <li class="sidebar-menu__item">
                             <a href="{{ route('teachers.subjects.index') }}" class="sidebar-menu__link">
                                 <span class="icon"><i class="ph ph-graduation-cap"></i></span>
                                 <span class="text">Subjects</span>
                             </a>
-                        </li>
+                        </li> --}}
 
                         {{-- Students List --}}
                         <li class="sidebar-menu__item has-dropdown">

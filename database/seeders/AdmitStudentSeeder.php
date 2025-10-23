@@ -40,25 +40,28 @@ class AdmitStudentSeeder extends Seeder
             foreach ($students as $index => $student) {
                 $section = $sections[$index % $sections->count()];
 
-                AdmitStudent::create([
-                    'name' => $student['name'],
-                    'guardian' => $student['guardian'],
-                    'class_id' => $class->id,
-                    'section_id' => $section->id,
-                    'roll_no' => ++$rollNo,
-                    'birthday' => '2010-01-01',
-                    'gender' => $student['gender'],
-                    'address' => 'Some Address, City',
-                    'phone_number' => '03' . rand(100000000, 999999999),
-                    'email' => $student['email'],
-                    'password' => Hash::make('password123'),
-                ]);
-
-                User::create([
+                // ✅ Pehle User banao
+                $user = User::create([
                     'name' => $student['name'],
                     'email' => $student['email'],
                     'password' => Hash::make('password123'),
                     'role' => 'student',
+                ]);
+
+                // ✅ Ab AdmitStudent banao with user_id
+                AdmitStudent::create([
+                    'user_id'    => $user->id,
+                    'name'       => $student['name'],
+                    'guardian'   => $student['guardian'],
+                    'class_id'   => $class->id,
+                    'section_id' => $section->id,
+                    'roll_no'    => ++$rollNo,
+                    'birthday'   => '2010-01-01',
+                    'gender'     => $student['gender'],
+                    'address'    => 'Some Address, City',
+                    'phone_number' => '03' . rand(100000000, 999999999),
+                    'email'      => $student['email'],
+                    'password'   => Hash::make('password123'),
                 ]);
             }
         }

@@ -18,18 +18,18 @@ class TeacherRoutine extends Model
         'end_time',
     ];
 
-    public function class()
+    public function manageClass()
     {
-        return $this->belongsTo(ManageClass::class);
+        return $this->belongsTo(ManageClass::class, 'class_id');
     }
 
     public function subject()
     {
-        return $this->belongsTo(Subject::class);
+        return $this->belongsTo(Subject::class, 'subject_id');
     }
 
     public function teacher()
     {
-        return $this->belongsTo(Teacher::class);
+        return $this->belongsTo(Staff::class, 'teacher_id');
     }
 }
